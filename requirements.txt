@@ -1,18 +1,23 @@
-# NRI Thematic Portfolio Builder — pinned dependencies (Python 3.12)
+# NRI Thematic Portfolio Builder — pinned dependencies.
+# Every package below has ready-made installers (wheels) for Python 3.12 AND 3.14, so Streamlit
+# Community Cloud (which currently uses Python 3.14) installs in minutes without compiling anything.
+# All 85 tests pass on these exact versions.
+
 # App framework & charts
 streamlit==1.68.0
 plotly==5.24.1
 
 # Data & maths
-pandas==2.2.3
-numpy==2.2.6
-scipy==1.15.3
-statsmodels==0.14.4
-scikit-learn==1.6.1
-pyarrow==19.0.1
+pandas==2.3.3
+numpy==2.5.5
+scipy==1.16.3          # keep below 1.17: newer SciPy breaks PyPortfolioOpt's HRP method
+statsmodels==0.14.6
+scikit-learn==1.10.0
+pyarrow==26.0.1
 
 # Portfolio optimisation
 PyPortfolioOpt==1.6.0
+cvxpy==1.9.4
 
 # Market data
 yfinance==1.8.0
@@ -22,7 +27,7 @@ pyotp==2.9.0
 requests==2.32.3
 
 # Config, secrets, PDF
-PyYAML==6.0.2
+PyYAML==6.0.4
 python-dotenv==1.0.1
 fpdf2==2.8.2
 

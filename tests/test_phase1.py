@@ -38,6 +38,8 @@ def test_combine():
 
 
 def test_formatting():
+    from core import state
+    state.set("ccy_view", "AED")              # independent of the user's saved display preference
     assert aed(12345.678) == "AED 12,345.68"
     assert aed(-5) == "-AED 5.00"
     assert inr_small(123456) == ""            # retired: amounts are never shown in two currencies at once
