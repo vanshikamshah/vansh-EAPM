@@ -1,0 +1,42 @@
+# ─────────────────────────────────────────────────────────────
+# NRI TAX (TDS) AND TRANSACTION COSTS
+# ⚠️  VERIFY CURRENT RATES BEFORE USE. Figures are simplified and
+#     approximate, for an educational project only.
+# ─────────────────────────────────────────────────────────────
+
+tax:
+  # Listed equity, STT paid. Tax is computed in INR (Indian law), then shown in AED.
+  stcg:                       # held ≤ 12 months
+    rate: 0.20
+  ltcg:                       # held > 12 months
+    rate: 0.125
+    annual_exemption_inr: 125000   # ₹1.25 lakh per financial year
+  holding_period_months_for_lt: 12
+  surcharge:                  # on capital-gains tax; capped at 15% for these gains
+    # (income_from_inr, rate) — applied to total income, simplified to gains here
+    slabs:
+      - [0,          0.00]
+      - [5000000,    0.10]   # > ₹50 lakh
+      - [10000000,   0.15]   # > ₹1 crore (cap for equity gains)
+    cap: 0.15
+  cess: 0.04                  # health & education cess on (tax + surcharge)
+  nri_basic_exemption_setoff: false   # NRIs cannot use the basic exemption limit
+  ltcg_wait_flag_days: 45     # flag a lot if waiting ≤ this many days turns STCG into LTCG
+  dtaa_note: >
+    UAE–India DTAA: the UAE has no personal income tax, so Indian tax on these gains is
+    normally the investor's main tax cost. Informational only — not tax advice.
+
+costs:
+  # All rates as decimals of trade value unless noted. Approximate defaults.
+  brokerage_pct: 0.0050       # NRI brokerage is often a % of trade value (0.5% here)
+  brokerage_min_inr: 0
+  stt_delivery_buy: 0.0010    # STT 0.1% on delivery buy
+  stt_delivery_sell: 0.0010   # STT 0.1% on delivery sell
+  exchange_txn_pct: 0.0000297 # NSE transaction charge (approx.)
+  sebi_fee_per_crore_inr: 10  # ₹10 per crore of turnover
+  gst_rate: 0.18              # on brokerage + exchange charges + SEBI fee
+  stamp_duty_buy: 0.00015     # 0.015% on buy (delivery)
+  pis_charge_per_trade_inr: 100   # PIS bank reporting/processing charge per trade
+  slippage_pct: 0.0010        # assumed market-impact/slippage per side
+  slippage_pct_smallcap: 0.0025
+  fx_spread_pct: 0.0035       # AED ↔ INR conversion spread charged by the bank

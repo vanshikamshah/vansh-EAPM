@@ -1,0 +1,10 @@
+# NRI / FPI restricted list — companies where foreign or NRI investment limits are
+# reached or near ("caution/ban list"). Stocks here are removed in Stage 3 of the funnel.
+#
+# HOW TO UPDATE: the RBI publishes these lists (rbi.org.in → Notifications / Press
+# Releases → "Foreign investment in Indian companies" caution/ban lists), and NSDL shows
+# FPI monitoring limits (fpi.nsdl.co.in → "FPI Monitor"). Add one NSE symbol per row
+# with a short note. Lines starting with # are ignored. Entries below are EXAMPLES to
+# show the format — verify and replace with the current official list before use.
+symbol,note
+EXAMPLESYMBOL,Format example only — replace with current RBI list

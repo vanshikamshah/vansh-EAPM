@@ -1,0 +1,124 @@
+# ─────────────────────────────────────────────────────────────
+# STRESS SCENARIOS (brief Phase I). Edit freely.
+# Returns are decimals: -0.30 = −30%.
+# ─────────────────────────────────────────────────────────────
+
+# Historical replays: actual returns of current holdings over each window, converted to AED with the
+# actual FX path. Stocks not listed then use a sector index proxy (or the Nifty 500 / Nifty 50).
+historical:
+  gfc_2008:
+    label: "2008 Global Financial Crisis"
+    start: "2008-01-08"
+    end: "2008-10-27"
+    story: "Lehman collapse; foreign investors pulled out of India; the rupee fell sharply."
+  taper_2013:
+    label: "2013 Taper Tantrum"
+    start: "2013-05-20"
+    end: "2013-08-28"
+    story: "US hinted at ending QE; emerging-market currencies crashed — the rupee hit record lows."
+  demon_2016:
+    label: "2016 Demonetisation"
+    start: "2016-11-08"
+    end: "2016-12-26"
+    story: "86% of currency notes withdrawn overnight; consumption and small businesses hit."
+  covid_2020:
+    label: "2020 COVID Crash"
+    start: "2020-02-19"
+    end: "2020-03-23"
+    story: "Global lockdowns; the fastest bear market in history."
+  rates_2022:
+    label: "2022 Rate-Hike Period"
+    start: "2022-01-17"
+    end: "2022-06-17"
+    story: "Inflation, the US Fed's fastest hikes in decades and the Russia–Ukraine war."
+
+# Sector proxies (Yahoo tickers) for stocks that weren't listed during a window.
+sector_proxy:
+  "Financial Services": "^NSEBANK"
+  "Information Technology": "^CNXIT"
+  "Healthcare": "^CNXPHARMA"
+  "Fast Moving Consumer Goods": "^CNXFMCG"
+  "Automobile and Auto Components": "^CNXAUTO"
+  "Capital Goods": "^CNXINFRA"
+  "Construction": "^CNXINFRA"
+  "Construction Materials": "^CNXINFRA"
+  "Power": "^CNXENERGY"
+  "Oil Gas & Consumable Fuels": "^CNXENERGY"
+  "Realty": "^CNXREALTY"
+  "Metals & Mining": "^CNXMETAL"
+fallback_proxies: ["^CRSLDX", "^NSEI"]
+
+# Hypothetical shocks. Stock return = beta × market + sector add-on + cap-bucket add-on, floored at −95%.
+# fx = change in the rupee's value vs AED (−0.04 = rupee 4% weaker → AED value × 0.96).
+hypothetical:
+  market_crash:
+    label: "Equity market −30%"
+    market: -0.30
+  rates_up:
+    label: "Interest rates +200 bps"
+    market: -0.08
+    sectors: {"Financial Services": -0.10, "Realty": -0.15, "Automobile and Auto Components": -0.05,
+              "Construction": -0.06, "Power": -0.05, "Capital Goods": -0.04}
+  inflation:
+    label: "Inflation spike"
+    market: -0.10
+    sectors: {"Fast Moving Consumer Goods": -0.06, "Consumer Durables": -0.07, "Consumer Services": -0.06,
+              "Metals & Mining": 0.05, "Oil Gas & Consumable Fuels": 0.04}
+    fx: -0.03
+  recession:
+    label: "Recession"
+    market: -0.25
+    sectors: {"Capital Goods": -0.10, "Metals & Mining": -0.12, "Automobile and Auto Components": -0.08,
+              "Realty": -0.12, "Construction": -0.10, "Fast Moving Consumer Goods": 0.06,
+              "Healthcare": 0.05, "Information Technology": -0.03}
+  oil_spike:
+    label: "Oil +50% (India imports oil)"
+    market: -0.08
+    sectors: {"Automobile and Auto Components": -0.08, "Chemicals": -0.08, "Consumer Durables": -0.05,
+              "Services": -0.06, "Oil Gas & Consumable Fuels": 0.03}
+    fx: -0.04
+  tech_correction:
+    label: "Technology correction"
+    market: -0.05
+    sectors: {"Information Technology": -0.25, "Telecommunication": -0.10}
+  liquidity_crunch:
+    label: "Liquidity crunch"
+    market: -0.15
+    caps: {"Small": -0.20, "Mid": -0.08}
+    extra_slippage: {"Small": 0.02, "Mid": 0.01, "Large": 0.003}
+  credit_spreads:
+    label: "Credit spreads widen"
+    market: -0.10
+    sectors: {"Financial Services": -0.12}
+    high_debt: -0.10           # extra for companies with debt/equity > 1
+  combined:
+    label: "Combined multi-shock"
+    market: -0.25
+    sectors: {"Financial Services": -0.10}
+    caps: {"Small": -0.10}
+    fx: -0.10
+
+# Correlations jump to 0.9: 1-month 99% loss with all pairwise correlations set to 0.9.
+correlation_shock:
+  label: "Correlations jump to 0.9"
+  rho: 0.90
+  horizon_days: 21
+  z: 2.326
+
+# NRI-specific currency scenarios
+nri:
+  inr_10:
+    label: "Rupee −10% vs AED"
+    fx: -0.10
+  inr_20:
+    label: "Rupee −20% vs AED"
+    fx: -0.20
+  equity20_inr10:
+    label: "Equity −20% + rupee −10%"
+    market: -0.20
+    fx: -0.10
+
+monte_carlo:
+  paths: 5000
+  seed: 42
+  horizon_years: {"<1": 1, "1-3": 3, "3-5": 5, "5+": 10}

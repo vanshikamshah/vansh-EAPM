@@ -1,0 +1,69 @@
+# ─────────────────────────────────────────────────────────────
+# App-wide settings. Edit freely; no code changes needed.
+# ─────────────────────────────────────────────────────────────
+
+app:
+  name: "NRI Portfolio Studio"      # product name shown in the header
+  tagline: "Thematic Indian equity portfolios for Gulf NRIs"
+  demo_mode_default: false          # true = start in offline Demo data mode
+
+currency:
+  base: "AED"                       # everything the investor sees is in AED
+  aed_usd_peg: 3.6725               # AED is pegged: 1 USD = 3.6725 AED
+  fx_refresh_seconds: 300           # live AED/INR refreshed every 5 minutes
+  fx_tickers:
+    direct: "AEDINR=X"              # Yahoo: INR per 1 AED
+    usd_inr: "INR=X"                # Yahoo: INR per 1 USD (fallback, ÷ 3.6725)
+
+market:
+  timezone: "Asia/Kolkata"
+  open: "09:15"
+  close: "15:30"
+  live_refresh_seconds: 60          # My Portfolio refresh during market hours
+  holidays_file: "data/nse_holidays.csv"
+
+risk_free:
+  # Indian 91-day T-bill yield (annual, decimal). Verify and update before use.
+  rate: 0.0560
+
+benchmark_default: "^NSEI"          # Nifty 50 on Yahoo
+benchmarks:                         # Yahoo ticker → display name
+  "^NSEI": "Nifty 50"
+  "^CRSLDX": "Nifty 500"
+  "^NSMIDCP": "Nifty Next 50"
+  "^NSEBANK": "Nifty Bank"
+  "^CNXIT": "Nifty IT"
+  "^CNXPHARMA": "Nifty Pharma"
+  "^CNXFMCG": "Nifty FMCG"
+  "^CNXINFRA": "Nifty Infrastructure"
+  "^CNXENERGY": "Nifty Energy"
+
+fundamentals:
+  cache_hours: 24                   # refetch fundamentals at most once a day
+  workers: 6                        # parallel Yahoo requests
+
+data:
+  history_years: 5                  # how much daily history to keep
+  min_history_years: 3              # Stage 1 of the funnel
+  yf_batch_size: 50                 # tickers per yfinance request
+  yf_pause_seconds: 1.5             # pause between batches (be polite to Yahoo)
+  yf_retries: 3
+  cache_dir: "data/cache"
+  demo_dir: "data/demo"
+  equity_list_url: "https://nsearchives.nseindia.com/content/equities/EQUITY_L.csv"
+  equity_list_fallback: "data/nse_equity_list.csv"
+  index_lists:                      # used for sector labels and cap buckets
+    nifty100: "https://nsearchives.nseindia.com/content/indices/ind_nifty100list.csv"
+    midcap150: "https://nsearchives.nseindia.com/content/indices/ind_niftymidcap150list.csv"
+    smallcap250: "https://nsearchives.nseindia.com/content/indices/ind_niftysmallcap250list.csv"
+    total_market: "https://nsearchives.nseindia.com/content/indices/ind_niftytotalmarket_list.csv"
+  amfi_cap_file: "data/amfi_market_cap.csv"   # optional: AMFI official list (Symbol,Category)
+
+broker:
+  name: "Angel One SmartAPI"
+  base_url: "https://apiconnect.angelone.in"
+  instrument_master_url: "https://margincalculator.angelbroking.com/OpenAPI_File/files/OpenAPIScripMaster.json"
+  quote_batch_size: 50              # Angel allows up to 50 tokens per quote call
+  quote_min_interval_seconds: 1.0   # ≤ 1 quote call per second
+  candle_min_interval_seconds: 0.35 # ≤ 3 candle calls per second
+  timeout_seconds: 15

@@ -1,0 +1,128 @@
+# ─────────────────────────────────────────────────────────────
+# THEMES — each theme is a set of guardrail rules applied in Stage 4
+# of the funnel. Industry names follow NSE's index classification
+# (column "Industry" in NSE index constituent files).
+#
+# Keys:
+#   industries_include : keep only these industries (omit = all)
+#   industries_exclude : drop these industries
+#   cap_buckets        : allowed buckets (Large / Mid / Small)
+#   factor_rules       : fundamentals checked once fetched (Stage 8)
+#   prefer             : factors used to tilt the composite score
+#   benchmark          : Yahoo ticker of the suggested benchmark
+# ─────────────────────────────────────────────────────────────
+
+themes:
+  core_large_cap:
+    label: "Core Large-Cap"
+    blurb: "India's blue chips: the 100 biggest, most traded companies."
+    cap_buckets: [Large]
+    prefer: [size, quality]
+    benchmark: "^NSEI"
+
+  quality_compounders:
+    label: "Quality Compounders"
+    blurb: "High returns on capital, low debt and steady earnings."
+    cap_buckets: [Large, Mid, Small]
+    factor_rules: {min_roe: 0.15, max_debt_to_equity: 0.5, min_cash_conversion: 0.7}
+    prefer: [quality, low_vol]
+    benchmark: "^CRSLDX"
+
+  dividend_income:
+    label: "Dividend Income"
+    blurb: "Companies that pay healthy, sustainable dividends."
+    cap_buckets: [Large, Mid, Small]
+    factor_rules: {min_dividend_yield: 0.015, max_payout_ratio: 0.9}
+    prefer: [dividend, low_vol]
+    benchmark: "^NSEI"
+
+  growth_leaders:
+    label: "Growth Leaders"
+    blurb: "Fast-growing mid and small companies."
+    cap_buckets: [Mid, Small]
+    factor_rules: {min_revenue_growth: 0.12, min_earnings_growth: 0.10}
+    prefer: [growth, momentum]
+    benchmark: "^CRSLDX"            # Nifty 500 (Yahoo has no Nifty Midcap 150 series)
+
+  value:
+    label: "Value"
+    blurb: "Good businesses priced cheaply versus their sector."
+    cap_buckets: [Large, Mid, Small]
+    factor_rules: {max_pe_vs_sector: 1.0, max_pb_vs_sector: 1.0}
+    prefer: [value]
+    benchmark: "^CRSLDX"
+
+  low_volatility:
+    label: "Low Volatility / Defensive"
+    blurb: "Steadier stocks that tend to fall less in bad markets."
+    cap_buckets: [Large, Mid]
+    prefer: [low_vol, quality]
+    benchmark: "^NSEI"
+
+  india_consumption:
+    label: "India Consumption"
+    blurb: "FMCG, retail, autos and consumer durables — India's spending story."
+    industries_include: ["Fast Moving Consumer Goods", "Consumer Services", "Consumer Durables",
+                         "Automobile and Auto Components", "Textiles"]
+    cap_buckets: [Large, Mid, Small]
+    prefer: [quality, growth]
+    benchmark: "^CNXFMCG"
+
+  banking_financials:
+    label: "Banking & Financials"
+    blurb: "Banks, NBFCs, insurers and capital-market firms."
+    industries_include: ["Financial Services"]
+    cap_buckets: [Large, Mid, Small]
+    prefer: [quality, value]
+    benchmark: "^NSEBANK"
+
+  technology:
+    label: "Technology & Digital India"
+    blurb: "IT services, software, telecom and digital platforms."
+    industries_include: ["Information Technology", "Telecommunication"]
+    cap_buckets: [Large, Mid, Small]
+    prefer: [quality, growth]
+    benchmark: "^CNXIT"
+
+  healthcare:
+    label: "Healthcare & Pharma"
+    blurb: "Pharma, hospitals and diagnostics."
+    industries_include: ["Healthcare"]
+    cap_buckets: [Large, Mid, Small]
+    prefer: [quality, growth]
+    benchmark: "^CNXPHARMA"
+
+  infrastructure:
+    label: "Infrastructure, Manufacturing & Capex"
+    blurb: "Capital goods, construction, cement and industrial manufacturing."
+    industries_include: ["Capital Goods", "Construction", "Construction Materials",
+                         "Metals & Mining", "Chemicals", "Services"]
+    cap_buckets: [Large, Mid, Small]
+    prefer: [growth, momentum]
+    benchmark: "^CNXINFRA"
+
+  energy_transition:
+    label: "Energy Transition"
+    blurb: "Renewables, power utilities and the EV value chain."
+    industries_include: ["Power", "Oil Gas & Consumable Fuels", "Automobile and Auto Components",
+                         "Capital Goods"]
+    cap_buckets: [Large, Mid, Small]
+    keywords_any: [power, energy, renew, solar, green, electric, battery, wind, " ev"]  # company-name match
+    keywords_required_for: ["Oil Gas & Consumable Fuels", "Automobile and Auto Components", "Capital Goods"]
+    prefer: [growth, momentum]
+    benchmark: "^CNXENERGY"
+
+  shariah:
+    label: "Shariah-Compliant"
+    blurb: "Screens out prohibited businesses and high-leverage companies."
+    disclaimer: "Indicative screen only — not certified by a Shariah board."
+    cap_buckets: [Large, Mid, Small]
+    industries_exclude: ["Financial Services", "Media Entertainment & Publication"]
+    keywords_exclude: [bank, finance, insurance, lending, brewer, breweries, distiller, spirits,
+                       liquor, tobacco, cigarette, casino, gaming, lottery, pork, hotel]
+    financial_screens:              # ratios to market capitalisation
+      max_debt_to_mcap: 0.33
+      max_cash_and_interest_securities_to_mcap: 0.33
+      max_receivables_to_mcap: 0.49
+    prefer: [quality, low_vol]
+    benchmark: "^NSEI"

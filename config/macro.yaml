@@ -1,0 +1,27 @@
+# ─────────────────────────────────────────────────────────────
+# MACRO INPUTS (Stage 02 / Phase A "Economic environment").
+# Market signals (trend, volatility, sectors, rupee) are computed live from prices.
+# The official figures below are NOT available from free price feeds — enter the latest
+# values yourself and note the date and source. Leave as null to hide them.
+# ─────────────────────────────────────────────────────────────
+
+official:
+  as_of: null                 # e.g. "2026-12-05"
+  source: null                # e.g. "RBI MPC statement; MoSPI CPI release"
+  repo_rate: null             # RBI policy repo rate, decimal (e.g. 0.055)
+  cpi_inflation: null         # latest CPI inflation y/y, decimal
+  gdp_growth: null            # latest real GDP growth y/y, decimal
+  gsec_10y: null              # 10-year government bond yield, decimal
+
+# Market-signal tickers (Yahoo)
+volatility_index: "^INDIAVIX"
+sector_indices:
+  "^NSEBANK": "Banks"
+  "^CNXIT": "IT"
+  "^CNXPHARMA": "Pharma"
+  "^CNXFMCG": "FMCG"
+  "^CNXAUTO": "Auto"
+  "^CNXINFRA": "Infrastructure"
+  "^CNXENERGY": "Energy"
+  "^CNXREALTY": "Realty"
+  "^CNXMETAL": "Metals"

@@ -1,0 +1,63 @@
+# ─────────────────────────────────────────────────────────────
+# PORTFOLIO CONSTRUCTION SETTINGS (Phase G of the brief)
+# ─────────────────────────────────────────────────────────────
+
+# Which frontier point each risk profile gets — "the best return for YOUR level of risk".
+recommended_method:
+  Conservative: min_variance
+  Moderate: max_sharpe
+  Aggressive: max_return_vol_cap
+
+# Volatility cap used by "max return at a volatility cap" (annualised).
+vol_cap:
+  Conservative: 0.16
+  Moderate: 0.20
+  Aggressive: 0.26
+
+# Default constraints per profile (investor can edit them during onboarding).
+defaults:
+  min_stocks: 10
+  max_stocks: 25
+  max_weight: 0.10
+  min_weight: 0.02
+  max_sector_weight: 0.30
+  max_smallcap:
+    Conservative: 0.10
+    Moderate: 0.25
+    Aggressive: 0.50
+
+# Expected returns: never raw historical means alone.
+expected_returns:
+  lookback_years: 5
+  shrink_to_market: 0.7          # δ in μ_shrunk = (1−δ)·μ_hist + δ·μ_benchmark (selection-bias guard)
+  capm_weight: 0.5               # final μ = (1−w)·μ_shrunk + w·μ_CAPM
+  equity_risk_premium: 0.065     # E[R_m] − r_f for India (assumption; editable)
+  max_abs_expected_return: 0.40  # clip extreme estimates
+
+# Covariance: Ledoit–Wolf shrinkage on daily returns, annualised ×252.
+frontier_points: 30
+cvar_beta: 0.95
+
+# Monitoring & rebalancing (Section 13)
+monitoring:
+  check_every_days: {Manual: null, Weekly: 7, Monthly: 30, Quarterly: 91}
+  band_rel: 0.25                 # trade a weight only if it drifts > ±25% of its target…
+  band_abs: 0.03                 # …or more than ±3 percentage points (whichever is larger)
+  risk_drift_rel: 0.20           # flag if portfolio volatility is 20%+ above its level at purchase
+  corr_drift_abs: 0.15           # flag if average correlation rose by 0.15+
+  beta_drift_abs: 0.20           # flag if portfolio beta moved by 0.2+
+  skew_drift_abs: 0.5            # flag if skewness fell by 0.5+
+  kurt_drift_abs: 3.0            # flag if excess kurtosis rose by 3+
+  min_net_benefit_aed: 100       # propose trades only if benefit − all costs > this…
+  min_net_benefit_pct: 0.001     # …and > 0.1% of portfolio value
+  max_turnover: 0.30             # at most 30% of the portfolio traded in one check
+  benefit_horizon_cap_years: 3   # benefit counted over the remaining horizon, capped
+  risk_aversion: {Conservative: 6, Moderate: 4, Aggressive: 2}   # λ in U = E[R] − λ/2·σ²
+  lookback_years: 3              # history used to re-score holdings at each check
+  notes_stale_days: 90           # remind to review thesis notes older than this
+
+# Risk questionnaire score bands (0–100)
+risk_bands:
+  Conservative: [0, 40]
+  Moderate: [40, 70]
+  Aggressive: [70, 101]

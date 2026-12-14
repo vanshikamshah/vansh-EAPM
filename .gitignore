@@ -1,0 +1,26 @@
+# Secrets — never commit
+.env
+.streamlit/secrets.toml
+
+# Local tooling
+.claude/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Local caches (rebuilt automatically); the demo snapshot in data/demo IS committed
+data/cache/
+# Your personal data — stays on this computer
+data/profile.json
+data/plan.json
+data/journey.json
+data/notes.json
+data/overrides.json
+data/portfolio.sqlite
+data/sim_portfolio.sqlite
+data/cache/bt_results/
+*.log
+data/prefs.json
