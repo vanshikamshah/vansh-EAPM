@@ -10,13 +10,15 @@ page_header("Reports", "Polished PDF reports to keep, print or share — in the 
             f"(currently <b>{C.view()}</b>).", eyebrow="Decide · Downloads")
 
 plan = state.get("portfolio_plan")
-cards = [("Client report", "For you, in plain English", "Your profile, the recommended portfolio and why, what good and "
-          "bad years could look like, costs and NRI taxes, how it is monitored, and your checklist.", "client"),
-         ("Portfolio report", "For analysts and reviewers", "Holdings and allocation, risk contributions, value at risk, "
-          "correlations, stress tests, the walk-forward backtest, macro sensitivity and the strategy in force.", "portfolio"),
-         ("Research report", "One stock, in depth", "Company profile, price performance, 10 years of financials, "
-          "valuation and DCF, every checkpoint with its traffic light, risk, macro sensitivity and a technical snapshot.",
-          "research")]
+cards = [("Client report", "For you, in plain English", "Your plan on one page, your profile, why each stock is there, "
+          "the range of outcomes (Monte Carlo), past crises replayed, costs and NRI tax worked on your amount, what to "
+          "look at now, and a glossary.", "client"),
+         ("Portfolio report", "For analysts and reviewers", "Key takeaways, holdings and characteristics, 5-year history "
+          "vs the benchmark, risk decomposition, VaR, correlations, stress tests, Monte Carlo, backtest, news on every "
+          "holding, macro sensitivity and suggested actions.", "portfolio"),
+         ("Research report", "One stock, in depth", "Key takeaways, price and drawdowns, full financial statements, "
+          "peer comparison, valuation with a DCF sensitivity grid, every checkpoint, risk, news & sentiment, macro "
+          "sensitivity and a technical snapshot.", "research")]
 cols = st.columns(3)
 for col, (title, who, what, key) in zip(cols, cards):
     with col:

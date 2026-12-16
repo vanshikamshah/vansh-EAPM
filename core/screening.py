@@ -237,7 +237,10 @@ class FunnelResult:
 def run_funnel(universe: pd.DataFrame, close: pd.DataFrame, volume: pd.DataFrame,
                bench_close: pd.DataFrame, settings: ScreenSettings,
                fundamentals_fn: Callable[..., pd.DataFrame],
-               progress: Callable[[float, str], None] | None = None) -> FunnelResult:
+               progress: Callable[[float, str], None] | None = None,
+               news_fn: Callable[[list[str], dict], pd.DataFrame] | None = None) -> FunnelResult:
+    """``news_fn(symbols, {symbol: name})`` → DataFrame indexed by symbol with ``news_score`` (0–100),
+    ``news_n``, ``news_label``, ``news_red`` and ``news_red_title`` (see core.news.funnel_scores)."""
     s = settings.resolved()
     th = load_yaml("thresholds")
     cfg = app_cfg()
@@ -390,6 +393,25 @@ def run_funnel(universe: pd.DataFrame, close: pd.DataFrame, volume: pd.DataFrame
     m9 = met.loc[syms].astype(float)
     fac = factor_scores(m9, fund)
     comp = composite(m9, fac, theme.get("prefer", []), n_inv, n_red) if len(m9) else pd.Series(dtype=float)
+    # news sentiment: a small tilt for the leading candidates + red flags (core/news.py)
+    news, ncfg = pd.DataFrame(), th.get("news", {}) or {}
+    if news_fn is not None and ncfg.get("enabled", True) and len(comp):
+        prog(0.94, "Stage 9 · reading the latest news")
+        k = int(s.shortlist_size * ncfg.get("candidates_multiple", 2))
+        cands = comp.sort_values(ascending=False).index[:k].tolist()
+        try:
+            news = news_fn(cands, uni.loc[cands, "name"].to_dict())
+        except Exception:
+            news = pd.DataFrame()
+    if len(news):
+        wn = float(ncfg.get("weight", 0.10))
+        comp = (1 - wn) * comp + wn * news["news_score"].reindex(comp.index).fillna(50.0)
+        for sym, r in news[news["news_red"].astype(str) != ""].iterrows():
+            log.append({"symbol": sym, "stage": 9, "decision": "investigate",
+                        "reason": f"News red flag: {r['news_red']} — \u201c{str(r['news_red_title'])[:90]}\u201d"})
+            comp[sym] -= th["composite"]["penalty_investigate"]
+        comp = comp.clip(0, 100)
+        met = met.join(news[["news_score", "news_n", "news_label", "news_red"]])
     met = met.join(fac.add_prefix("f_")).join(comp.rename("composite"))
     rank = comp.rank(ascending=False)
     syms = run_stage(9, syms, lambda x: [("proceed", f"Composite score {comp[x]:.0f}/100 "
@@ -428,6 +450,8 @@ def run_funnel(universe: pd.DataFrame, close: pd.DataFrame, volume: pd.DataFrame
         sl[c] = met.loc[chosen, c].astype(float)
     for c in ["market_cap", "roe", "pe"]:
         sl[c] = fund.reindex(chosen)[c]
+    for c in ["news_score", "news_n", "news_label"]:
+        sl[c] = met[c].reindex(chosen) if c in met.columns else None
     prog(1.0, "Done")
     return FunnelResult(s, bsym, stages, log_df, met, fund, sl.reset_index(), universe,
                         as_of=str(close.index.max().date()))

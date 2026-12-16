@@ -239,6 +239,32 @@ h3::after {{ content:""; position:absolute; left:0; bottom:0; width:42px; height
 @media (max-width: 640px) {{ .flow {{ grid-template-columns: 1fr; }} .flow-step::after {{ display:none; }}
   .funnel-strip {{ flex-direction:column; }} }}
 
+/* process flow — plain rectangular boxes joined by arrows (Home › How it works) */
+.pf-lanes {{ display:grid; grid-template-columns: 3fr 1fr 1fr 1fr; gap:0; margin:.5rem 0 .35rem; }}
+.pf-lanes div {{ font-size:.66rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase; text-align:center;
+  padding:.28rem 0; border-bottom:2px solid; margin:0 .9rem; }}
+.pf {{ display:flex; align-items:stretch; gap:0; margin:.2rem 0 .6rem; }}
+.pf-box {{ flex:1 1 0; min-width:0; background:#FFFFFF; border:1.5px solid {NAVY}; border-radius:6px;
+  padding:.75rem .75rem .7rem; text-decoration:none !important; color:{INK} !important; display:flex;
+  flex-direction:column; gap:.3rem; transition:box-shadow .15s, transform .15s; }}
+.pf-box:hover {{ box-shadow:0 8px 22px rgba(11,22,48,.12); transform:translateY(-2px); }}
+.pf-box .pf-n {{ font-size:.66rem; font-weight:800; letter-spacing:.12em; color:{CHAMPAGNE}; }}
+.pf-box .pf-t {{ font-weight:700; font-size:.95rem; line-height:1.25; color:{INK}; }}
+.pf-box .pf-o {{ margin-top:auto; font-size:.74rem; line-height:1.35; color:{INK_SOFT}; border-top:1px solid {LINE};
+  padding-top:.4rem; }}
+.pf-arrow {{ flex:0 0 1.8rem; display:flex; align-items:center; justify-content:center; color:{CHAMPAGNE};
+  font-size:1.15rem; font-weight:700; }}
+.pf-end {{ display:flex; gap:.6rem; flex-wrap:wrap; margin:.1rem 0 1rem; font-size:.8rem; color:{INK_SOFT}; }}
+.pf-end span {{ border:1px dashed {LINE}; border-radius:6px; padding:.3rem .6rem; background:#FFFFFF; }}
+@media (max-width: 1000px) {{
+  .pf-lanes {{ display:none; }}
+  .pf {{ flex-direction:column; }}
+  .pf-box {{ flex-direction:row; align-items:center; gap:.8rem; padding:.6rem .8rem; }}
+  .pf-box .pf-n {{ flex:0 0 4.2rem; }}
+  .pf-box .pf-t {{ flex:0 0 38%; }}
+  .pf-box .pf-o {{ margin:0; border:0; padding:0; }}
+  .pf-arrow {{ flex:0 0 1.4rem; transform:rotate(90deg); }} }}
+
 /* stock ticker */
 .ticker {{ position:relative; overflow:hidden; white-space:nowrap; background:#0B1630; border-radius:12px;
   border:1px solid rgba(194,145,62,.5); margin:-.3rem 0 1rem; height:38px; display:flex; align-items:center;

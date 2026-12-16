@@ -26,6 +26,7 @@ yfinance==1.8.0
 pyotp==2.9.0
 requests==2.32.3
 beautifulsoup4==4.15.0   # reads Screener.in company pages (fundamentals)
+vaderSentiment==3.3.2    # headline sentiment (pure Python), blended with a finance word list
 
 # Config, secrets, PDF
 PyYAML==6.0.4

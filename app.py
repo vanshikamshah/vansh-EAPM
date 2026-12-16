@@ -21,6 +21,7 @@ pages = {
         st.Page(P + "funnel.py", title="Universe Funnel", icon=":material/filter_alt:"),
         st.Page(P + "scorecards.py", title="Stock Scorecards", icon=":material/fact_check:"),
         st.Page(P + "charts.py", title="Technical Charts", icon=":material/candlestick_chart:"),
+        st.Page(P + "news.py", title="News & Sentiment", icon=":material/newspaper:"),
     ],
     "Build": [
         st.Page(P + "build.py", title="Build Portfolio", icon=":material/construction:"),

@@ -192,7 +192,7 @@ if st.session_state.get(_rk):
 
 # ── tabs ─────────────────────────────────────────────────────────────────────
 tabs = st.tabs(["Return & risk", "Distribution", "Market risk", "Fundamentals", "Risk-adjusted",
-                "Charts", "Technical chart", "Macro sensitivity", "Notes (32–33)"])
+                "Charts", "Technical chart", "Macro sensitivity", "News & sentiment", "Notes (32–33)"])
 with tabs[0]:
     flag_list(flags_liq + flags_theme + flags5)
     metric_table([("mean_return", m["mean_return"], None), ("cagr", m["cagr"], None),
@@ -326,6 +326,11 @@ with tabs[7]:
     MU.stock_panel(sym, _ind)
     st.page_link("pages/macro.py", label="See today's macro data and compare stocks →")
 with tabs[8]:
+    from ui import news_ui as NU
+
+    NU.stock_panel(sym, row["name"], key="sc")
+    st.page_link("pages/news.py", label="Market mood and news for your whole shortlist →")
+with tabs[9]:
     n = notes.get(sym)
     st.markdown("Qualitative checkpoints the numbers can't capture. Your group's notes are saved on this computer.")
     with st.form(f"notes_{sym}"):

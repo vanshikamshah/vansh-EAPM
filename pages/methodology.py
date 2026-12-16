@@ -59,6 +59,11 @@ with tab4:
 - **Technical charts:** adjusted OHLC bars (15-min to monthly); SMA/EMA, Bollinger (20, 2), RSI (14, Wilder),
   MACD (12, 26, 9), Stochastic (14, 3), ATR (14), classic monthly pivots, Heikin-Ashi; a TradingView-style
   Buy/Neutral/Sell vote. Educational only — not used to pick stocks.
+- **News & sentiment:** headlines from Google News, Yahoo Finance, Economic Times and Mint (optional Marketaux),
+  scored −1…+1 by VADER with a finance lexicon blended 50/50 with a Loughran–McDonald-style word list. Stock
+  news score = 50 + 50 × (recency-weighted mean, half-life 5 days) × n/(n+5). In funnel stage 9 the top 2 ×
+  shortlist candidates get composite = 90% price/factor score + 10% news score; red-flag events (fraud, regulator
+  action, default, auditor/CEO exit, pledge, shutdown) add a 🟡 flag (`config/thresholds.yaml → news`).
 - **Strategy:** each risk profile maps to a frontier method and limits (`config/portfolio.yaml`); the investor can
   switch style or tweak method, limits, return assumptions and rebalancing bands. Tweaks apply to Build,
   Customise, Backtest and monitoring, and are saved with the plan.

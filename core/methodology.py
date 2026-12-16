@@ -19,7 +19,7 @@ STAGES = [
     (7, "Systematic Risk Analysis", "Stock Scorecards · Funnel stage 7", "Checkpoints 15–23."),
     (8, "Fundamental & Valuation Analysis", "Stock Scorecards · Funnel stage 8", "Checkpoints 24–33."),
     (9, "Cross-Asset Relationship Analysis", "Risk & Validation", "Checkpoints 34–44."),
-    (10, "Risk-Adjusted Performance Analysis", "Funnel stage 9 · Scorecards", "Checkpoints 45–52 → composite score."),
+    (10, "Risk-Adjusted Performance Analysis", "Funnel stage 9 · Scorecards", "Checkpoints 45–52 → composite score, tilted 10% by news sentiment (red flags → 🟡)."),
     (11, "Portfolio Construction", "Build Portfolio · Customise", "Checkpoints 53–56, 65; AED → whole shares."),
     (12, "Portfolio Optimization", "Build Portfolio", "Checkpoints 57–64; constrained efficient frontier."),
     (13, "Portfolio-Level Risk Validation", "Risk & Validation", "Checkpoints 66–82; validation gate."),

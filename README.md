@@ -17,7 +17,7 @@ Flowchart**: all 17 stages and all checkpoints 1–106 are mapped on the in-app 
 |---|---|---|
 | 01 | **Investor Profile & IPS** | 6-step onboarding → risk profile → downloadable Investment Policy Statement (PDF) |
 | 02 | **Market & Macro** | Market regime, India VIX, rupee trend, sector momentum → "is the environment supportive?" |
-| 03–10 | **Universe Funnel** · **Stock Scorecards** · **Technical Charts** | Scans the entire NSE (~2,600 stocks) through 10 stages of checkpoints → shortlist of ~40; Screener fundamentals, macro sensitivity, TradingView-style charts |
+| 03–10 | **Universe Funnel** · **Stock Scorecards** · **Technical Charts** · **News & Sentiment** | Scans the entire NSE (~2,600 stocks) through 10 stages of checkpoints → shortlist of ~40; Screener fundamentals, macro sensitivity, TradingView-style charts, news & sentiment (Google News, Yahoo, ET, Mint; optional Marketaux) |
 | 11–12 | **Build Portfolio** · **Customise** | 10 construction methods, efficient frontier, AED → whole shares; your strategy (profile default, styles, tweakable limits and assumptions); swap / lock / exclude / re-weight |
 | 13 | **Risk & Validation** | VaR/ES in AED, money vs risk, correlations, liquidity, validation gate |
 | 14 | **Stress Tests** | 2008/2013/2016/2020/2022 replays in AED, 13 shocks incl. rupee −20%, Monte Carlo |

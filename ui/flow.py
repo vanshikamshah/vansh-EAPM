@@ -44,31 +44,50 @@ FUNNEL = [("~2,600", "NSE stocks"), ("Liquid & clean", "data + trading volume"),
           ("Top ranked", "composite score"), ("10–25", "your portfolio")]
 
 
+PHASE_COL = {"Plan": "#14306B", "Build": "#0E9384", "Test": "#B0365E", "Own": "#C2913E"}
+SHORT = ["Tell us about you", "Read the market", "Scan the market", "Build & tailor", "Test it", "Invest & monitor"]
+OUT = ["Risk profile + policy PDF", "Supportive / neutral / cautious", "Ranked shortlist + news mood",
+       "Stocks, weights, share counts", "Pass / fail + worst case", "Live P&L, trades, reports"]
+
+
 def how_it_works() -> None:
     st.markdown("### How it works")
-    st.markdown('<div class="page-sub" style="margin:-.2rem 0 .9rem">Six steps from "I have some dirhams to invest" '
-                'to a tested, monitored portfolio. You decide at every step; the app does the heavy lifting. '
-                'Click a link to jump straight to that step.</div>', unsafe_allow_html=True)
-    cards = []
-    for i, (ph, t, you, we, get, links) in enumerate(STEPS, 1):
-        lk = "<br>".join(f'<a class="flow-link" href="{p}" target="_self">{html.escape(n)} →</a>' for p, n in links)
-        cards.append(
-            f'<div class="flow-step"><div class="flow-num"><span class="n">{i}</span><span class="ph">{ph}</span></div>'
-            f'<div class="flow-t">{html.escape(t)}</div>'
-            f'<div class="flow-row"><b>You:</b> {html.escape(you)}</div>'
-            f'<div class="flow-row"><b>We:</b> {html.escape(we)}</div>'
-            f'<div class="flow-out"><span>✓ {html.escape(get)}</span><div>{lk}</div></div></div>')
-    st.markdown(f'<div class="flow">{"".join(cards)}</div>', unsafe_allow_html=True)
+    st.markdown('<div class="page-sub" style="margin:-.2rem 0 .4rem">Six steps, left to right. Click any box to '
+                'go to that step.</div>', unsafe_allow_html=True)
+    lanes = "".join(f'<div style="color:{c};border-color:{c}">{p}</div>' for p, c in PHASE_COL.items())
+    boxes = []
+    for i, ((ph, _t, _you, _we, _get, links), short, get) in enumerate(zip(STEPS, SHORT, OUT), 1):
+        c = PHASE_COL[ph]
+        boxes.append(f'<a class="pf-box" href="{links[0][0]}" target="_self" style="border-color:{c};'
+                     f'border-top:5px solid {c}"><span class="pf-n">STEP {i}</span>'
+                     f'<span class="pf-t">{html.escape(short)}</span>'
+                     f'<span class="pf-o">{html.escape(get)}</span></a>')
+    flow = '<div class="pf-arrow">&#10140;</div>'.join(boxes)
+    st.markdown(f'<div class="pf-lanes">{lanes}</div><div class="pf">{flow}</div>', unsafe_allow_html=True)
 
-    cols = ramp(len(FUNNEL))
-    strip = "".join(
-        f'<div style="background:{c};color:#FFFFFF;flex:{len(FUNNEL) - i + 2}"><b>{html.escape(a)}</b>'
-        f'<span style="opacity:.85">{html.escape(b)}</span></div>'
-        for i, (c, (a, b)) in enumerate(zip(cols, FUNNEL)))
-    st.markdown('<div class="eyebrow" style="margin-top:.6rem">Step 3 in detail · from the whole market to your portfolio</div>'
-                f'<div class="funnel-strip">{strip}</div>', unsafe_allow_html=True)
+    with st.expander("What happens at each step"):
+        rows = "".join(
+            f'<tr style="border-top:1px solid #ECE6DA"><td style="padding:.5rem;font-weight:700;white-space:nowrap;'
+            f'color:{PHASE_COL[ph]}">{i}. {html.escape(t)}</td>'
+            f'<td style="padding:.5rem;font-size:.84rem">{html.escape(you)}</td>'
+            f'<td style="padding:.5rem;font-size:.84rem;color:#5B6478">{html.escape(we)}</td>'
+            f'<td style="padding:.5rem;font-size:.82rem">'
+            + "<br>".join(f'<a class="flow-link" href="{p}" target="_self">{html.escape(n)} →</a>' for p, n in links)
+            + "</td></tr>"
+            for i, (ph, t, you, we, get, links) in enumerate(STEPS, 1))
+        st.markdown('<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse">'
+                    '<tr style="text-align:left;font-size:.72rem;color:#C2913E;letter-spacing:.08em">'
+                    '<th style="padding:.3rem .5rem">STEP</th><th>YOU</th><th>THE APP</th><th>GO TO</th></tr>'
+                    + rows + "</table></div>", unsafe_allow_html=True)
+        cols = ramp(len(FUNNEL))
+        strip = "".join(
+            f'<div style="background:{c};color:#FFFFFF;flex:{len(FUNNEL) - i + 2}"><b>{html.escape(a)}</b>'
+            f'<span style="opacity:.85">{html.escape(b)}</span></div>'
+            for i, (c, (a, b)) in enumerate(zip(cols, FUNNEL)))
+        st.markdown('<div class="eyebrow" style="margin-top:.9rem">Step 3 in detail · from the whole market to your '
+                    f'portfolio</div><div class="funnel-strip">{strip}</div>', unsafe_allow_html=True)
 
-    with st.expander("See the full 17-stage process behind these six steps"):
+    with st.expander("The full 17-stage process behind these six steps"):
         from core.methodology import STAGES
 
         group = {1: 1, 2: 2, 3: 3, 4: 3, 5: 3, 6: 3, 7: 3, 8: 3, 10: 3, 9: 5, 11: 4, 12: 4, 13: 5, 14: 5, 15: 5,

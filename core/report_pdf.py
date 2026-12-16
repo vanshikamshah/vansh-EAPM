@@ -51,11 +51,12 @@ DISCLAIMER = ("Educational project for the Equity Analysis & Portfolio Managemen
               "and must be verified before any real use. Past performance and backtests do not guarantee future results.")
 
 plt.rcParams.update({
-    "font.family": "DejaVu Sans", "font.size": 8.5, "axes.edgecolor": HEX["LINE"], "axes.labelcolor": HEX["SOFT"],
-    "axes.titlesize": 10, "axes.titleweight": "bold", "axes.titlecolor": HEX["INK"], "axes.titlelocation": "left",
+    "font.family": "DejaVu Sans", "font.size": 7.4, "axes.edgecolor": "#D9D2C3", "axes.labelcolor": HEX["SOFT"],
+    "axes.titlesize": 8.6, "axes.titleweight": "bold", "axes.titlecolor": HEX["INK"], "axes.titlelocation": "left",
+    "axes.titlepad": 8, "xtick.labelsize": 6.8, "ytick.labelsize": 6.8, "axes.labelsize": 7,
     "xtick.color": HEX["SOFT"], "ytick.color": HEX["SOFT"], "axes.grid": True, "grid.color": "#F1ECE2",
     "grid.linewidth": .7, "axes.spines.top": False, "axes.spines.right": False, "legend.frameon": False,
-    "legend.fontsize": 7.5, "figure.dpi": 200, "savefig.dpi": 200, "axes.prop_cycle": plt.cycler(color=SERIES)})
+    "legend.fontsize": 6.8, "figure.constrained_layout.use": True, "figure.dpi": 200, "savefig.dpi": 200, "axes.prop_cycle": plt.cycler(color=SERIES)})
 
 
 class Report(FPDF):
@@ -65,6 +66,7 @@ class Report(FPDF):
         self.add_font("Sans", "", os.path.join(_FONT_DIR, "DejaVuSans.ttf"))
         self.add_font("Sans", "B", os.path.join(_FONT_DIR, "DejaVuSans-Bold.ttf"))
         self.add_font("Sans", "I", os.path.join(_FONT_DIR, "DejaVuSans-Oblique.ttf"))
+        self.add_font("Sans", "BI", os.path.join(_FONT_DIR, "DejaVuSans-BoldOblique.ttf"))
         self.add_font("Serif", "", os.path.join(_FONT_DIR, "DejaVuSerif.ttf"))
         self.add_font("Serif", "B", os.path.join(_FONT_DIR, "DejaVuSerif-Bold.ttf"))
         self.add_font("Serif", "I", os.path.join(_FONT_DIR, "DejaVuSerif-Italic.ttf"))
@@ -75,6 +77,7 @@ class Report(FPDF):
         self.set_creator("NRI Portfolio Studio")
         self._cover = False
         self._cover_pages = set()
+        self._toc_page = None
 
     @property
     def W(self) -> float:  # noqa: N802
@@ -191,6 +194,55 @@ class Report(FPDF):
         self.set_auto_page_break(True, 20)
         self._cover = False
 
+    # ── contents page ───────────────────────────────────────────────────────
+    def contents(self, intro: str = ""):
+        """A contents page listing every section with its page number (filled in when the PDF is written)."""
+        self._toc_intro = intro
+        self.add_page()                     # the contents get their own page; the placeholder then breaks to the next
+        self.insert_toc_placeholder(self._render_toc, pages=1)
+
+    def _render_toc(self, pdf, outline):
+        self.set_y(26)
+        self.set_font("Sans", "B", 7)
+        self.set_text_color(*GOLD)
+        self.cell(0, 4, "IN THIS REPORT", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+        self.set_font("Serif", "B", 20)
+        self.set_text_color(*INK)
+        self.cell(0, 11, "Contents", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+        self.set_fill_color(*GOLD)
+        self.rect(self.l_margin, self.get_y() + .5, 16, .8, "F")
+        self.ln(6)
+        if getattr(self, "_toc_intro", ""):
+            self.set_font("Sans", "", 9)
+            self.set_text_color(*SOFT)
+            self.multi_cell(self.W, 4.8, self._toc_intro, new_x=XPos.LMARGIN, new_y=YPos.NEXT, markdown=True)
+            self.ln(4)
+        n = 0
+        for sec in outline:
+            if sec.level != 0:
+                continue
+            n += 1
+            y = self.get_y()
+            self.set_font("Serif", "B", 11)
+            self.set_text_color(*GOLD)
+            self.cell(12, 8, f"{n:02d}")
+            self.set_text_color(*INK)
+            self.set_font("Sans", "", 10)
+            label = sec.name
+            tw = self.get_string_width(label)
+            self.cell(tw + 2, 8, label, link=self.add_link(page=sec.page_number))
+            x0 = self.l_margin + 12 + tw + 4
+            x1 = self.l_margin + self.W - 12
+            self.set_draw_color(*LINE)
+            self.set_dash_pattern(dash=.4, gap=1.2)
+            self.line(x0, y + 5.6, x1, y + 5.6)
+            self.set_dash_pattern()
+            self.set_xy(x1, y)
+            self.set_font("Sans", "B", 10)
+            self.set_text_color(*NAVY)
+            self.cell(12, 8, str(sec.page_number), align="R", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+            self.ln(1.2)
+
     # ── content blocks ──────────────────────────────────────────────────────
     def new_page(self):
         self.add_page()
@@ -199,8 +251,12 @@ class Report(FPDF):
         if self.get_y() + h > self.h - self.b_margin:
             self.add_page()
 
-    def section(self, title: str, eyebrow: str = "", intro: str = "", keep: float = 60):
-        self.need(keep)                     # never strand a heading at the bottom of a page
+    def section(self, title: str, eyebrow: str = "", intro: str = "", keep: float = 60, new_page: bool = False):
+        if new_page and self.get_y() > 40:
+            self.add_page()
+        else:
+            self.need(keep)                 # never strand a heading at the bottom of a page
+        self.start_section(title, level=0)
         self.ln(3)
         if eyebrow:
             self.set_font("Sans", "B", 7)
@@ -215,9 +271,9 @@ class Report(FPDF):
         if intro:
             self.para(intro, color=SOFT)
 
-    def sub(self, title: str):
-        self.need(16)
-        self.ln(1.5)
+    def sub(self, title: str, keep: float = 22):
+        self.need(keep)
+        self.ln(2)
         self.set_font("Sans", "B", 9.5)
         self.set_text_color(*NAVY)
         self.cell(0, 6, title, new_x=XPos.LMARGIN, new_y=YPos.NEXT)
@@ -315,8 +371,16 @@ class Report(FPDF):
         self.set_y(y + h + 3)
 
     def table(self, header: list[str], rows: list[list], widths: list[float] | None = None,
-              align: list[str] | None = None, size: float = 7.6, colors: dict | None = None, max_rows: int = 200):
-        """Zebra table. `colors` maps (row, col) → RGB text colour. Numbers right-aligned by default."""
+              align: list[str] | None = None, size: float = 7.6, colors: dict | None = None, max_rows: int = 200,
+              bold_rows: set | None = None, total_last: bool = False, neg_red: bool = False,
+              highlight_rows: set | None = None):
+        """Zebra table. `colors` maps (row, col) → RGB text colour. Numbers right-aligned by default.
+        `total_last` styles the last row as a total; `neg_red` colours right-aligned negatives red;
+        `highlight_rows` tints rows (e.g. the stock itself in a peer table)."""
+        colors = dict(colors or {})
+        bold_rows = set(bold_rows or ())
+        if total_last and rows:
+            bold_rows.add(len(rows) - 1)
         n = len(header)
         widths = widths or [self.W / n] * n
         s = sum(widths)
@@ -350,14 +414,25 @@ class Report(FPDF):
                 head()
                 self.set_font("Sans", "", size)
             y = self.get_y()
-            if i % 2:
+            if highlight_rows and i in highlight_rows:
+                self.set_fill_color(*CREAM)
+                self.rect(self.l_margin, y, self.W, hh, "F")
+            elif total_last and i == len(rows) - 1:
+                self.set_fill_color(238, 241, 248)
+                self.rect(self.l_margin, y, self.W, hh, "F")
+                self.set_draw_color(*NAVY)
+                self.line(self.l_margin, y, self.l_margin + self.W, y)
+            elif i % 2:
                 self.set_fill_color(*CANVAS)
                 self.rect(self.l_margin, y, self.W, hh, "F")
             x = self.l_margin
             for j, (w, v, a) in enumerate(zip(widths, r, align)):
-                c = (colors or {}).get((i, j), INK)
-                self.set_text_color(*c)
-                self.set_font("Sans", "B" if (colors or {}).get((i, j)) else "", size)
+                c = colors.get((i, j))
+                sv = str(v)
+                if c is None and neg_red and a == "R" and sv[:1] in ("-", "−") and len(sv) > 1:
+                    c = RED
+                self.set_text_color(*(c or INK))
+                self.set_font("Sans", "B" if (colors.get((i, j)) or i in bold_rows) else "", size)
                 self.set_xy(x + 1, y + 1.1)
                 self.multi_cell(w - 2, lh, str(v), align=a)
                 x += w
@@ -385,49 +460,98 @@ class Report(FPDF):
             self.set_draw_color(*LINE)
             self.line(self.l_margin, self.get_y() - .3, self.l_margin + self.W, self.get_y() - .3)
 
-    def chart(self, fig, width: float | None = None, x: float | None = None, caption: str = ""):
+    @staticmethod
+    def _png(fig) -> tuple[io.BytesIO, float, float]:
+        """Render a figure; return the PNG and its natural size in mm (so 7-pt text prints as 7 pt)."""
+        from PIL import Image
+
         buf = io.BytesIO()
-        fig.savefig(buf, format="png", bbox_inches="tight", facecolor="white")
+        dpi = fig.get_dpi()
+        fig.savefig(buf, format="png", bbox_inches="tight", pad_inches=.04, facecolor="white", dpi=dpi)
         plt.close(fig)
         buf.seek(0)
-        w = width or self.W
-        fw, fh = fig.get_size_inches()
-        h = w * fh / fw
-        self.need(h + (6 if caption else 2))
+        with Image.open(buf) as im:
+            pw, ph = im.size
+        buf.seek(0)
+        return buf, pw / dpi * 25.4, ph / dpi * 25.4
+
+    def chart(self, fig, width: float | None = None, x: float | None = None, caption: str = ""):
+        """Place a chart at its natural size (shrunk only if wider than `width`), centred, caption below."""
+        buf, nw, nh = self._png(fig)
+        w = min(width or self.W, nw)
+        h = nh * w / nw
+        cap_h = 0
+        if caption:
+            self.set_font("Sans", "I", 7)
+            cap_h = 3.6 * len(self.multi_cell(self.W, 3.6, caption, dry_run=True, output="LINES")) + 1
+        self.need(h + cap_h + 3)
         y = self.get_y()
-        self.image(buf, x=x if x is not None else self.l_margin, y=y, w=w)
-        self.set_y(y + h + 1)
+        self.image(buf, x=x if x is not None else self.l_margin + (self.W - w) / 2, y=y, w=w)
+        self.set_y(y + h + 1.5)
         if caption:
             self.set_font("Sans", "I", 7)
             self.set_text_color(*MUTED)
             self.multi_cell(self.W, 3.6, caption, new_x=XPos.LMARGIN, new_y=YPos.NEXT)
-        self.ln(2)
+        self.ln(2.5)
 
-    def charts_row(self, figs: list, captions: list[str] | None = None, gap: float = 4):
+    def charts_row(self, figs: list, captions: list[str] | None = None, gap: float = 6):
+        """Side-by-side charts, each at natural size within its column, tops aligned."""
         n = len(figs)
-        w = (self.W - gap * (n - 1)) / n
-        bufs, hs = [], []
-        for f in figs:
-            b = io.BytesIO()
-            f.savefig(b, format="png", bbox_inches="tight", facecolor="white")
-            fw, fh = f.get_size_inches()
-            plt.close(f)
-            b.seek(0)
-            bufs.append(b)
-            hs.append(w * fh / fw)
-        h = max(hs)
-        self.need(h + 8)
-        y = self.get_y()
-        for i, b in enumerate(bufs):
-            self.image(b, x=self.l_margin + i * (w + gap), y=y, w=w)
-        self.set_y(y + h + 1)
+        cw = (self.W - gap * (n - 1)) / n
+        imgs = [self._png(f) for f in figs]
+        sizes = [(min(cw, nw), nh * min(cw, nw) / nw) for _, nw, nh in imgs]
+        h = max(s[1] for s in sizes)
+        cap_h = 0
         if captions:
-            for i, c in enumerate(captions):
-                self.set_xy(self.l_margin + i * (w + gap), self.get_y())
+            self.set_font("Sans", "I", 7)
+            cap_h = max(3.6 * len(self.multi_cell(cw, 3.6, c or "", dry_run=True, output="LINES")) for c in captions) + 1
+        self.need(h + cap_h + 3)
+        y = self.get_y()
+        for i, ((b, _, _), (w, _)) in enumerate(zip(imgs, sizes)):
+            self.image(b, x=self.l_margin + i * (cw + gap) + (cw - w) / 2, y=y, w=w)
+        if captions:
             self.set_font("Sans", "I", 7)
             self.set_text_color(*MUTED)
-            self.multi_cell(self.W, 3.6, "   ".join(c for c in captions if c), new_x=XPos.LMARGIN, new_y=YPos.NEXT)
-        self.ln(2)
+            for i, c in enumerate(captions):
+                self.set_xy(self.l_margin + i * (cw + gap), y + h + 1.5)
+                self.multi_cell(cw, 3.6, c or "")
+        self.set_y(y + h + 1.5 + cap_h)
+        self.ln(2.5)
+
+    def takeaways(self, title: str, items: list[str], color=NAVY):
+        """Numbered key points in a tinted box."""
+        self.set_font("Sans", "", 8.8)
+        lines = [len(self.multi_cell(self.W - 18, 4.6, t, dry_run=True, output="LINES", markdown=True)) for t in items]
+        h = 10 + sum(l_ * 4.6 + 1.6 for l_ in lines) + 2
+        self.need(min(h, 120) + 2)
+        y = self.get_y()
+        self.set_fill_color(240, 243, 250)
+        self.rect(self.l_margin, y, self.W, h, "F")
+        self.set_fill_color(*color)
+        self.rect(self.l_margin, y, 1.4, h, "F")
+        self.set_xy(self.l_margin + 6, y + 3)
+        self.set_font("Sans", "B", 8.6)
+        self.set_text_color(*color)
+        self.cell(0, 4.5, title.upper(), new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+        self.ln(1.5)
+        for i, t in enumerate(items, 1):
+            yy = self.get_y()
+            self.set_xy(self.l_margin + 6, yy)
+            self.set_font("Serif", "B", 9)
+            self.set_text_color(*GOLD)
+            self.cell(6, 4.6, f"{i}")
+            self.set_xy(self.l_margin + 12, yy)
+            self.set_font("Sans", "", 8.8)
+            self.set_text_color(*INK)
+            self.multi_cell(self.W - 18, 4.6, t, new_x=XPos.LMARGIN, new_y=YPos.NEXT, markdown=True)
+            self.ln(1.6)
+        self.set_y(max(self.get_y(), y + h) + 3)
+
+    def note(self, text: str, size: float = 7.2):
+        self.set_font("Sans", "I", size)
+        self.set_text_color(*MUTED)
+        self.multi_cell(self.W, size * .5, text, new_x=XPos.LMARGIN, new_y=YPos.NEXT, markdown=True)
+        self.ln(1.5)
 
     def disclaimer(self, extra: list[str] | None = None):
         self.section("Important information", "Disclosures")

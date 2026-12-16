@@ -28,4 +28,7 @@ def run(settings: ScreenSettings, scope: str = "all",
     h = get_history(uni["symbol"].tolist() + benchmark_symbols(),
                     progress=lambda f, m: prog(0.0, f"Loading prices · {m}"))
     bench = h.close[[c for c in benchmark_symbols() if c in h.close.columns]]
-    return run_funnel(uni, h.close, h.volume, bench, settings, get_fundamentals, progress)
+    from core import news
+
+    return run_funnel(uni, h.close, h.volume, bench, settings, get_fundamentals, progress,
+                      news_fn=news.funnel_scores)

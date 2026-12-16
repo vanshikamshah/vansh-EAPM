@@ -122,19 +122,24 @@ with t2:
 # ── shortlist ────────────────────────────────────────────────────────────────
 st.markdown("### Your shortlist")
 st.caption("Ranked by composite score: 70% risk-adjusted performance (Sharpe, Sortino, Treynor, Calmar, "
-           "information ratio, alpha, Omega) + 30% the theme's preferred factors, minus points for 🟡/🟠 flags.")
+           "information ratio, alpha, Omega) + 30% the theme's preferred factors, minus points for 🟡/🟠 flags, "
+           "then tilted 10% by the news score (50 = neutral; see News & Sentiment).")
 sl = res.shortlist.copy()
 sl.insert(0, "#", range(1, len(sl) + 1))
 sl["Decision"] = sl["decision"].map(EMOJI)
 sl["market_cap_cr"] = sl["market_cap"] / 1e7 if C.is_inr() else sl["market_cap"] / _fx / 1e6
 sl["flags"] = sl["flags"].map(lambda r: C.localise(r, _fx))
 show = ["#", "symbol", "name", "industry", "cap_bucket", "composite", "Decision", "cagr", "volatility",
-        "max_drawdown", "beta", "sharpe", "roe", "pe", "market_cap_cr", "flags"]
+        "max_drawdown", "beta", "sharpe", "roe", "pe", "market_cap_cr"] + \
+       (["news_score", "news_label"] if "news_score" in sl.columns and sl["news_score"].notna().any() else []) + ["flags"]
 event = st.dataframe(
     sl[show], hide_index=True, width="stretch", on_select="rerun", selection_mode="single-row",
     column_config={
         "symbol": "Symbol", "name": "Company", "industry": "Industry", "cap_bucket": "Cap",
         "composite": st.column_config.ProgressColumn("Score", min_value=0, max_value=100, format="%.0f"),
+        "news_score": st.column_config.NumberColumn("News", format="%.0f",
+                                                    help="News score 0–100 (50 = neutral or no news)"),
+        "news_label": "News mood",
         "cagr": st.column_config.NumberColumn("CAGR", format="percent"),
         "volatility": st.column_config.NumberColumn("Volatility", format="percent"),
         "max_drawdown": st.column_config.NumberColumn("Max DD", format="percent"),

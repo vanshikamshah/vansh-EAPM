@@ -49,6 +49,17 @@ with c2:
                 "once a day — Angel One sessions expire daily.")
         if get_secret("ANGEL_API_KEY"):
             st.caption(f"API key on file: {mask(get_secret('ANGEL_API_KEY'))}")
+    with st.container(border=True):
+        st.markdown("#### News (optional key)")
+        st.write("Google News, Yahoo Finance, Economic Times and Mint need no key and are always on.")
+        st.write("Marketaux:", "✅ key set" if get_secret("MARKETAUX_API_TOKEN") else "— not set (optional)")
+        with st.expander("How to add a free Marketaux key"):
+            st.markdown(
+                "1. Sign up free at **marketaux.com** (100 requests a day).\n"
+                "2. Copy the **API token** from your dashboard.\n"
+                "3. In `.env` fill in the line `MARKETAUX_API_TOKEN=` (on Streamlit Cloud: *Settings → Secrets*, "
+                "`MARKETAUX_API_TOKEN = \"…\"`).\n"
+                "4. Restart the app. Marketaux articles and their sentiment then appear when you open a stock.")
 
 st.markdown("#### Market data cache")
 if state.demo_mode():

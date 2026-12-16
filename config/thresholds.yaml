@@ -37,6 +37,20 @@ composite:
   penalty_investigate: 3        # points off per 🟡 flag
   penalty_reduce: 8             # points off per 🟠 flag
 
+# News sentiment (Stage 9 tilt + red flags). See core/news.py for the method.
+news:
+  enabled: true                 # include news in the funnel's composite score
+  weight: 0.10                  # composite = 90% price/factor score + 10% news score (50 = neutral)
+  lookback_days: 30             # headlines older than this are ignored
+  half_life_days: 5             # a 5-day-old headline counts half as much as today's
+  shrink_k: 5                   # average shrunk to neutral by n/(n+5): 3 articles keep only 38% of their tone
+  min_articles: 3               # below this, the label says "Too little news"
+  candidates_multiple: 2        # fetch news for the top 2 × shortlist size by composite score
+  red_flag_lookback_days: 30    # a red flag in this window → 🟡 investigate (penalty as above)
+  stock_cache_hours: 3
+  market_cache_hours: 1
+  workers: 8                    # parallel news requests
+
 profiles:
   Conservative:
     max_drawdown:        {reject: -0.60, investigate: -0.45}
