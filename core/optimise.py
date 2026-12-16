@@ -81,7 +81,10 @@ def black_litterman_returns(inp: "Inputs", subset: list[str]) -> pd.Series:
 
 
 def cfg() -> dict:
-    return load_yaml("portfolio")
+    """config/portfolio.yaml with the investor's strategy tweaks (core.strategy) merged in."""
+    from core.strategy import portfolio_cfg
+
+    return portfolio_cfg()
 
 
 @dataclass

@@ -81,6 +81,18 @@ tv = float((h.close[sym] * h.volume[sym]).tail(126).median()) if sym in h.volume
 m["median_traded_value"] = tv
 with st.spinner("Fetching fundamentals…"):
     f = get_fundamentals([sym]).iloc[0].to_dict()
+from core.screener import checkpoint_fill  # noqa: E402
+from ui import fundamentals_ui as FU  # noqa: E402
+
+try:                                  # fill gaps in Yahoo's figures (e.g. blocked on the cloud) from Screener
+    _sf = checkpoint_fill(FU.data(sym))
+except Exception:
+    _sf = {}
+_filled = [k_ for k_, v_ in _sf.items() if pd.isna(f.get(k_))]
+for k_ in _filled:
+    f[k_] = _sf[k_]
+if _filled and f.get("error"):
+    f["error"] = None
 rules = load_yaml("thresholds")["profiles"][s.profile]
 hadj = load_yaml("thresholds")["horizon_adjust"].get(s.horizon, 1.0)
 
@@ -125,7 +137,7 @@ st.markdown(
     f'{row["cap_bucket"]}-cap · {row["series"]} series</div><div class="page-title" style="font-size:1.7rem">'
     f'{row["name"]}</div><div class="page-sub">{sym} · ISIN {row["isin"]}</div></div>'
     f'<div style="text-align:right">{chip(overall, "Overall: " + EMOJI[overall].split(" ", 1)[1])}'
-    f'<div style="font-size:.85rem;color:#5A6080;margin-top:.4rem;max-width:380px">{top_reason}</div></div>'
+    f'<div style="font-size:.85rem;color:#5B6478;margin-top:.4rem;max-width:380px">{top_reason}</div></div>'
     f'</div></div>', unsafe_allow_html=True)
 
 k = st.columns(4)
@@ -134,7 +146,7 @@ with k[0]:
 
     _px = q.ltp if q else float(p.iloc[-1])
     p1, p2 = C.share_price_plain(_px, fxr.inr_per_aed if fxr else None)
-    kpi("Last price", p1, f'<span style="color:#8A90AD">{p2}</span> · '
+    kpi("Last price", p1, f'<span style="color:#8C93A6">{p2}</span> · '
         + (f"{q.as_of:%d %b %H:%M}" if q else "close"), delta=q.change_pct if q else None)
 with k[1]:
     kpi("CAGR", f"{m['cagr'] * 100:.1f}%", f"over {m['years']:.1f} years (in ₹)", "Compound annual growth.")
@@ -153,9 +165,34 @@ with k[3]:
         kpi("Funnel", f"Stage {int(reached)}" if reached is not None and reached == reached else "—",
             "where it left the funnel" if reached is not None else "run the funnel to rank it")
 
+# ── research report (PDF) ────────────────────────────────────────────────────
+_rk = f"research_pdf_{sym}_{C.view()}"
+rc1, rc2 = st.columns([1, 3])
+if rc1.button("📄 Prepare research report (PDF)", key=f"mk_{_rk}"):
+    with st.spinner("Writing the research report — charts, financials, checkpoints…"):
+        from core.valuation import intrinsic_value
+        from ui import reports as REP
+
+        try:
+            _iv = intrinsic_value(f, float(p.iloc[-1]), m["beta"], s.rf,
+                                  load_yaml("portfolio")["expected_returns"]["equity_risk_premium"], row["industry"])
+        except Exception:
+            _iv = None
+        _comp = float(res.metrics.at[sym, "composite"]) if res is not None and sym in res.metrics.index and \
+            "composite" in res.metrics and not pd.isna(res.metrics.at[sym, "composite"]) else None
+        st.session_state[_rk] = REP.research(
+            sym, row.to_dict(), m, f,
+            [("Liquidity", flags_liq), ("Theme and NRI eligibility", flags_theme), ("Return and risk", flags5),
+             ("Shape of returns", flags6), ("Market risk", flags7), ("Fundamentals and valuation", flags8)],
+            overall, top_reason, p, b, app_cfg()["benchmarks"].get(bsym, bsym), s.profile, theme["label"],
+            _comp, _iv, med_pe, fxr.inr_per_aed if fxr else None)
+if st.session_state.get(_rk):
+    rc2.download_button("⬇ Download research report", st.session_state[_rk], file_name=f"{sym}_research_report.pdf",
+                        mime="application/pdf", type="primary")
+
 # ── tabs ─────────────────────────────────────────────────────────────────────
 tabs = st.tabs(["Return & risk", "Distribution", "Market risk", "Fundamentals", "Risk-adjusted",
-                "Charts", "Notes (32–33)"])
+                "Charts", "Technical chart", "Macro sensitivity", "Notes (32–33)"])
 with tabs[0]:
     flag_list(flags_liq + flags_theme + flags5)
     metric_table([("mean_return", m["mean_return"], None), ("cagr", m["cagr"], None),
@@ -190,6 +227,10 @@ with tabs[2]:
         st.bar_chart((fac * 100).rename(lambda c: c[2:].replace("_", " ").title()), horizontal=True,
                      color=ACCENT, height=240)
 with tabs[3]:
+    FU.render(sym)
+    st.markdown("#### Checkpoint scoring (24–31)")
+    st.caption("How the funnel judges this company's quality and valuation for your profile"
+               + (f" — {', '.join(_filled)} taken from Screener because Yahoo had no value." if _filled else "."))
     flag_list(flags8)
     if f.get("error") and pd.isna(f.get("roe")):
         st.info(f"{f.get('error')}. Fundamentals come from Yahoo Finance and may be missing for smaller companies.")
@@ -211,12 +252,12 @@ with tabs[3]:
         st.markdown(
             f'<div class="card kpi" style="margin-top:.8rem"><div class="eyebrow">Intrinsic value (DCF) · checkpoint 30</div>'
             f'<div style="font-size:1.2rem;font-weight:800">{C.share_price(iv["value_per_share"])} per share '
-            f'<span style="font-weight:600;color:{"#047857" if mos > 0 else "#B91C1C"}">({mos:+.0%} vs price '
+            f'<span style="font-weight:600;color:{"#0E6B49" if mos > 0 else "#9C1F33"}">({mos:+.0%} vs price '
             f'{C.share_price_plain(float(p.iloc[-1]))[0]})</span></div><div class="kpi-sub">Free cash flow to equity (FCF yield '
             f'{iv["fcf_yield"]:.1%}) grown at {iv["growth"]:.0%} for 5 years, then {iv["terminal_growth"]:.0%} forever, '
             f'discounted at {iv["discount"]:.1%} (CAPM cost of equity). Very sensitive to these assumptions — a sanity '
             f'check, not a target price.</div>'
-            + ('<div class="kpi-sub" style="color:#B45309;margin-top:.3rem">⚠️ Free cash flow looks unusual this year '
+            + ('<div class="kpi-sub" style="color:#8A5A0B;margin-top:.3rem">⚠️ Free cash flow looks unusual this year '
                '(heavy investment or a one-off), so this DCF is unreliable for this company — rely on P/E, EV/EBITDA '
                'and FCF yield instead.</div>' if iv["unreliable"] else "") + '</div>',
             unsafe_allow_html=True)
@@ -249,7 +290,7 @@ with tabs[5]:
 
     dd = M.drawdown_series(p)
     fig2 = go.Figure(go.Scatter(x=dd.index, y=dd * 100, fill="tozeroy", line=dict(color=PINK, width=1.2),
-                                fillcolor="rgba(236,72,153,0.18)", name="Drawdown"))
+                                fillcolor="rgba(176,54,94,0.18)", name="Drawdown"))
     fig2.update_layout(height=240, title=dict(text="Drawdown from previous peak (%)", font=dict(size=15)),
                        showlegend=False)
     st.plotly_chart(fig2, width="stretch", config={"displayModeBar": False})
@@ -268,6 +309,23 @@ with tabs[5]:
     st.caption("Bars taller than the pink curve at the edges = more extreme days than a normal distribution "
                "predicts (fat tails).")
 with tabs[6]:
+    from ui import tech_chart as TC
+
+    TC.render(sym, key=f"sc_{sym}", name=row["name"])
+with tabs[7]:
+    from ui import macro_ui as MU
+
+    st.markdown("How this company has reacted to the rupee, crude oil, US interest rates and gold — and how its "
+                "industry's profits are exposed to Indian rates, inflation and growth.")
+    _ind = row["industry"] if row["industry"] != "Unclassified" else ""
+    if not _ind:                                   # fall back to Screener's sector name
+        try:
+            _ind = FU.data(sym).get("sector", "") or ""
+        except Exception:
+            _ind = ""
+    MU.stock_panel(sym, _ind)
+    st.page_link("pages/macro.py", label="See today's macro data and compare stocks →")
+with tabs[8]:
     n = notes.get(sym)
     st.markdown("Qualitative checkpoints the numbers can't capture. Your group's notes are saved on this computer.")
     with st.form(f"notes_{sym}"):

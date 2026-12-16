@@ -58,7 +58,7 @@ def test_localise_sentences():
 def test_share_price_shows_other_currency_small_grey():
     C.set_view("AED")
     s = C.share_price(2500.0, 25.0)
-    assert s.startswith("AED 100.00") and "₹2,500.00" in s and "color:#8A90AD" in s
+    assert s.startswith("AED 100.00") and "₹2,500.00" in s and "color:#8C93A6" in s
 
 
 def test_toggle_never_changes_portfolio_calculations(tmp_path):

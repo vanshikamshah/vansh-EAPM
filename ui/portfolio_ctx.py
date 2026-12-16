@@ -13,7 +13,8 @@ import streamlit as st
 from core import optimise as O
 from core import state
 from core.config import app_cfg
-from core.profile import default_constraints
+from core import strategy as STR
+from core.profile import default_constraints  # noqa: F401
 from core.themes import themes
 from ui import live
 from ui import screening_ui as sui
@@ -62,7 +63,7 @@ def load(extra: list[str] | None = None) -> dict | None:
     rf = app_cfg()["risk_free"]["rate"]
     bench = plan.get("benchmark") or res.benchmark
     inp, medvol = _inputs(tuple(symbols), bench, meta, rf, state.demo_mode(), res.as_of)
-    cons = O.Constraints.from_dict(prof.get("constraints") or default_constraints(risk))
+    cons = O.Constraints.from_dict(STR.constraints(risk, prof.get("constraints")))
     fx = live.fx_history(date.today() - timedelta(days=int(365.25 * 6)))
     return {"plan": plan, "res": res, "inp": inp, "meta": meta, "medvol": medvol, "cons": cons,
             "risk": risk, "theme_key": plan.get("theme", res.settings.theme),

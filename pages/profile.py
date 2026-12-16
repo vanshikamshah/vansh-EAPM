@@ -26,7 +26,7 @@ step = st.session_state.get("ob_step", 0)
 dots = []
 for i, name in enumerate(STEPS):
     done, cur = i < step, i == step
-    bg = (GRADIENT if cur else GREEN) if (done or cur) else "#E6E8FA"
+    bg = (GRADIENT if cur else GREEN) if (done or cur) else "#ECE6DA"
     fg = "#FFFFFF" if (done or cur) else INK_SOFT
     dots.append(f'<div style="display:flex;align-items:center;gap:.45rem;opacity:{1 if done or cur else .75}">'
                 f'<div style="width:28px;height:28px;border-radius:50%;background:{bg};color:{fg};display:flex;'
@@ -119,7 +119,7 @@ elif step == 2:
     if complete:
         st.markdown(
             f'<div class="card"><div class="kpi-label">Your risk score</div><div class="kpi-value">{score}/100 · '
-            f'{computed}</div><div style="height:10px;background:#ECEBFF;border-radius:6px;margin-top:.5rem">'
+            f'{computed}</div><div style="height:10px;background:#F1EDE4;border-radius:6px;margin-top:.5rem">'
             f'<div style="width:{score}%;height:10px;background:{GRADIENT};border-radius:6px"></div></div>'
             f'<div class="kpi-sub" style="margin-top:.4rem">0–39 Conservative · 40–69 Moderate · 70–100 Aggressive. '
             f'We\'ll build the portfolio that gives the best expected return for this level of risk.</div></div>',
@@ -155,10 +155,10 @@ elif step == 3:
             on = k == sel
             st.markdown(
                 f'<div class="card" style="margin-bottom:.4rem;border:{"2px solid " + INDIGO if on else "1px solid " + LINE};'
-                f'{"background:linear-gradient(135deg,#FFFFFF 0%,#EEF0FF 100%);" if on else ""}'
+                f'{"background:linear-gradient(135deg,#FFFFFF 0%,#EEF2FA 100%);" if on else ""}'
                 f'min-height:140px"><div class="step-t">{v["label"]}{" ✓" if on else ""}</div>'
                 f'<div class="step-d">{v["blurb"]}</div>'
-                + (f'<div class="step-d" style="color:#B45309">⚠️ {v["disclaimer"]}</div>' if v.get("disclaimer") else "")
+                + (f'<div class="step-d" style="color:#8A5A0B">⚠️ {v["disclaimer"]}</div>' if v.get("disclaimer") else "")
                 + "</div>", unsafe_allow_html=True)
             if st.button("Selected" if on else "Choose", key=f"th_{k}", type="primary" if on else "secondary",
                          width="stretch"):
@@ -245,7 +245,7 @@ else:
     ]
     for col, title, rows in blocks:
         body = "".join(f'<div style="display:flex;justify-content:space-between;gap:.6rem;padding:.28rem 0;'
-                       f'border-bottom:1px solid #EEF0FA"><span style="color:{INK_SOFT};font-size:.86rem">{k}</span>'
+                       f'border-bottom:1px solid #F1EDE4"><span style="color:{INK_SOFT};font-size:.86rem">{k}</span>'
                        f'<span style="font-weight:600;font-size:.9rem;text-align:right">{v}</span></div>' for k, v in rows)
         col.markdown(f'<div class="card"><div class="eyebrow">{title}</div>{body}</div>', unsafe_allow_html=True)
     st.caption("Need to change something?")

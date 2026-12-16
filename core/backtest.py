@@ -302,7 +302,7 @@ def simulate(name: str, close: pd.DataFrame, fx: pd.Series, targets: dict, mode:
 
 # ── data ─────────────────────────────────────────────────────────────────────
 
-BT_START = "2012-01-01"
+BT_START = "2005-01-01"
 
 
 def bt_universe() -> list[str]:
@@ -320,7 +320,7 @@ def bt_universe() -> list[str]:
 
 def bt_data(benchmarks: list[str], progress: Callable[[float, str], None] | None = None,
             refresh: bool = False) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Long daily history (from 2012) for the backtest universe + benchmarks. Cached; demo uses snapshot."""
+    """Long daily history (from 2005) for the backtest universe + benchmarks. Cached; demo uses snapshot."""
     from core import state
     from core.config import cache_dir, demo_dir
 

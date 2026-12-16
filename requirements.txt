@@ -1,7 +1,7 @@
 # NRI Thematic Portfolio Builder — pinned dependencies.
 # Every package below has ready-made installers (wheels) for Python 3.12 AND 3.14, so Streamlit
 # Community Cloud (which currently uses Python 3.14) installs in minutes without compiling anything.
-# All 85 tests pass on these exact versions.
+# All tests pass on these exact versions.
 
 # App framework & charts
 streamlit==1.68.0
@@ -25,11 +25,13 @@ yfinance==1.8.0
 # not the official SDK, because the SDK logs request headers (which contain the API key).
 pyotp==2.9.0
 requests==2.32.3
+beautifulsoup4==4.15.0   # reads Screener.in company pages (fundamentals)
 
 # Config, secrets, PDF
 PyYAML==6.0.4
 python-dotenv==1.0.1
 fpdf2==2.8.2
+matplotlib==3.11.2      # charts inside the PDF reports (has Python 3.14 wheels)
 
 # Tests
 pytest==8.3.4

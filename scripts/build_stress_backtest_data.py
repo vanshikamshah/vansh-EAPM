@@ -1,9 +1,9 @@
 """Download the long-history data for Stress Tests and Backtest, and copy it into the demo snapshot.
 
 Run (≈ 3–6 minutes):   python scripts/build_stress_backtest_data.py
-- Backtest: Nifty 500 (today's list) + benchmarks, daily since 2012 → data/cache/bt_*.parquet
+- Backtest: Nifty 500 (today's list) + benchmarks, daily since 2005 → data/cache/bt_*.parquet
 - Stress:   five crisis windows for the Nifty Total Market (~750) + sector proxies → data/cache/stress/
-- FX:       AED/INR since 2007 (USDINR ÷ 3.6725 before Yahoo's AEDINR series starts)
+- FX:       AED/INR since 2004 (USDINR ÷ 3.6725 before Yahoo's AEDINR series starts)
 Everything is also copied to data/demo/ so the pages work offline.
 """
 from __future__ import annotations
@@ -32,7 +32,7 @@ def main() -> None:
     state.set("demo_mode", False)
     t0 = time.time()
     bench = benchmark_symbols()
-    print("1/3 Backtest history (Nifty 500 since 2012)…")
+    print("1/3 Backtest history (Nifty 500 since 2005)…")
     c, _ = B.bt_data(bench, progress=prog, refresh=True)
     print(f"\n   {c.shape[1]} series, {c.index.min():%Y-%m-%d} → {c.index.max():%Y-%m-%d}")
 
@@ -46,7 +46,7 @@ def main() -> None:
         print(f"   {key}: {w.shape[1]} series with data")
 
     print("3/3 Long FX history…")
-    fx = S.fx_long(date(2007, 6, 1), date.today())
+    fx = S.fx_long(date(2004, 1, 1), date.today())
     (cache_dir() / "stress").mkdir(exist_ok=True)
     fx.to_frame("AEDINR").to_parquet(cache_dir() / "stress" / "fx_long.parquet")
     print(f"   {len(fx)} days, {fx.index.min():%Y-%m-%d} → {fx.index.max():%Y-%m-%d}")

@@ -27,8 +27,14 @@ if not prof:
     if st.button("Complete my profile →"):
         st.switch_page("pages/profile.py")
 risk = (prof or {}).get("risk_profile", "Moderate")
-cons_d = (prof or {}).get("constraints") or default_constraints(risk)
+from core import strategy as STR  # noqa: E402
+
+cons_d = STR.constraints(risk, (prof or {}).get("constraints"))
 amount = float((prof or {}).get("amount_aed", 100000.0))
+
+from ui import strategy_ui  # noqa: E402
+
+strategy_ui.panel(risk, (prof or {}).get("constraints"))
 
 # ── shortlist (run the funnel automatically if needed) ───────────────────────
 settings = sui.current_settings()
@@ -53,7 +59,7 @@ if len(sl) < 5:
 
 @st.cache_data(ttl=3600, show_spinner=False)
 def compute(shortlist: pd.DataFrame, bench: str, cons_items: tuple, locked: tuple, profile: str,
-            rf: float, demo: bool, as_of: str):
+            rf: float, demo: bool, as_of: str, strategy: tuple = ()):
     from core.data import get_history
 
     h = get_history(shortlist.index.tolist() + [bench])
@@ -70,7 +76,7 @@ rf = app_cfg()["risk_free"]["rate"]
 locked = tuple(sorted((state.get("locked_weights") or {}).items()))
 with st.spinner("Optimising nine ways…"):
     inp, results, fr = compute(sl, res.benchmark, tuple(sorted(cons_d.items())), locked, risk, rf,
-                               state.demo_mode(), res.as_of)
+                               state.demo_mode(), res.as_of, STR.cache_key())
 
 rec = O.recommended(risk)
 valid = {m: r for m, r in results.items() if r is not None and not m.endswith("__error")}
@@ -79,19 +85,21 @@ if chosen not in valid:
     chosen = rec if rec in valid else next(iter(valid))
 
 # ── recommendation card ──────────────────────────────────────────────────────
-why = {"Conservative": "You told us protecting capital matters most, so we pick the calmest mix on the frontier.",
+why0 = {"Conservative": "You told us protecting capital matters most, so we pick the calmest mix on the frontier.",
        "Moderate": "You want balance, so we pick the mix with the most return per unit of risk.",
        "Aggressive": f"You can take bigger swings, so we chase the highest expected return while keeping "
-                     f"volatility under {load_yaml('portfolio')['vol_cap']['Aggressive']:.0%}."}[risk]
+                     f"volatility under {O.cfg()['vol_cap']['Aggressive']:.0%}."}[risk]
+why = why0 if not STR.is_tweaked() else ("You've customised the strategy (see “Your strategy” above), so this is "
+                                         f"your chosen method rather than the {risk.lower()} default.")
 r0 = valid[rec]
-st.markdown(f'<div class="card kpi" style="margin-bottom:1rem;background:linear-gradient(135deg,#FFFFFF 0%,#F5F3FF 100%)">'
-            f'<div class="eyebrow">⭐ Recommended for a {risk.lower()} investor</div>'
+st.markdown(f'<div class="card kpi" style="margin-bottom:1rem;background:linear-gradient(135deg,#FFFFFF 0%,#FBF6EA 100%)">'
+            f'<div class="eyebrow">⭐ {"Your strategy" if STR.is_tweaked() else "Recommended for a " + risk.lower() + " investor"}</div>'
             f'<div class="page-title" style="font-size:1.55rem">{O.METHODS[rec]}</div>'
             f'<div class="page-sub">{why} {O.METHOD_BLURB[rec]}</div></div>', unsafe_allow_html=True)
 
 labels = {m: ("⭐ " if m == rec else "") + O.METHODS[m] for m in valid}
 pick = st.segmented_control("Show portfolio", list(valid), default=chosen, format_func=labels.get,
-                            key="method_pick") or chosen
+                            key=f"method_pick_{abs(hash(STR.cache_key())) % 10**8}") or chosen
 st.session_state.chosen_method = pick
 r = valid[pick]
 if pick != rec:
@@ -138,11 +146,11 @@ st.caption("Historical columns apply today's weights to the past 5 years — in-
 
 # ── efficient frontier ───────────────────────────────────────────────────────
 st.markdown("### The efficient frontier")
-erp = load_yaml("portfolio")["expected_returns"]["equity_risk_premium"]
+erp = O.cfg()["expected_returns"]["equity_risk_premium"]
 sd = pd.Series(np.sqrt(np.diag(inp.cov)), index=inp.symbols)
 fig = go.Figure()
 fig.add_scatter(x=sd, y=inp.mu, mode="markers", name="Individual stocks", text=inp.symbols,
-                marker=dict(size=8, color="#DDE0FB", line=dict(width=1, color="#A5ABE8")),
+                marker=dict(size=8, color="#E9D3A3", line=dict(width=1, color="#C2913E")),
                 hovertemplate="%{text}<br>vol %{x:.1%} · exp. return %{y:.1%}<extra></extra>")
 if len(fr):
     fig.add_scatter(x=fr["volatility"], y=fr["return"], mode="lines", name="Efficient frontier (with your limits)",
@@ -182,7 +190,7 @@ st.caption("Every point on the line is the best expected return available for th
            + (f" {off} very volatile stocks sit off the right edge (zoom out by double-clicking the chart)." if off else ""))
 
 with st.expander("How we estimate returns and risk"):
-    c = load_yaml("portfolio")["expected_returns"]
+    c = O.cfg()["expected_returns"]
     st.markdown(
         f"- **Risk (covariance)**: Ledoit–Wolf shrunk covariance of daily returns over {c['lookback_years']} years, ×252.\n"
         f"- **Expected return** = {1 - c['capm_weight']:.0%} × shrunk history + {c['capm_weight']:.0%} × CAPM.\n"
@@ -273,7 +281,8 @@ if st.button("Use this portfolio as my plan", type="primary"):
                       "shares": int(t.at[s, "shares"]), "price_inr": float(t.at[s, "price_inr"]),
                       "value_aed": float(t.at[s, "value_aed"]), "cost_aed": float(t.at[s, "cost_aed"])}
                      for s in t.index if t.at[s, "shares"] > 0],
-        "risk_profile": risk, "theme": res.settings.theme, "amount_aed": amount, "locked": [], "excluded": []}
+        "risk_profile": risk, "theme": res.settings.theme, "amount_aed": amount, "locked": [], "excluded": [],
+        "strategy": STR.overrides(), "constraints": cons_d}
     state.set("portfolio_plan", plan)
     state.set("custom", None)          # customisation restarts from the new plan
     save_plan(plan)

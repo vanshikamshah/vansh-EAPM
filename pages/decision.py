@@ -94,7 +94,7 @@ else:
 c1, c2 = st.columns([3, 2])
 with c1:
     rows = "".join(
-        f'<div style="display:flex;justify-content:space-between;gap:.8rem;padding:.55rem 0;border-bottom:1px solid #EEF0FA">'
+        f'<div style="display:flex;justify-content:space-between;gap:.8rem;padding:.55rem 0;border-bottom:1px solid #F1EDE4">'
         f'<div><div style="font-weight:700">{html.escape(lbl)}</div><div class="kpi-sub">{html.escape(txt)}</div></div>'
         f'<div style="white-space:nowrap">{chip(d) if d else chip("neutral", "Not done")}</div></div>'
         for lbl, d, txt, _ in gates)
@@ -159,9 +159,9 @@ items = [
 ]
 done = sum(1 for _, ok, _ in items if ok)
 st.markdown(f'<div class="card"><div style="display:flex;justify-content:space-between"><b>Portfolio construction progress</b>'
-            f'<b>{done}/20</b></div><div style="height:10px;background:#ECEBFF;border-radius:6px;margin:.5rem 0 .8rem">'
+            f'<b>{done}/20</b></div><div style="height:10px;background:#F1EDE4;border-radius:6px;margin:.5rem 0 .8rem">'
             f'<div style="width:{done * 5}%;height:10px;background:{GRADIENT};border-radius:6px"></div></div>'
-            + "".join(f'<div style="padding:.22rem 0;color:{"#111437" if ok else INK_SOFT}">{"✅" if ok else "⬜"} '
+            + "".join(f'<div style="padding:.22rem 0;color:{"#0B1630" if ok else INK_SOFT}">{"✅" if ok else "⬜"} '
                       f'{i + 1}. {html.escape(t)}</div>' for i, (t, ok, _) in enumerate(items))
             + "</div>", unsafe_allow_html=True)
 
@@ -177,7 +177,7 @@ def q(question, framework, answer):
                 f'<div style="margin-top:.3rem">{answer}</div></div>', unsafe_allow_html=True)
 
 
-na = '<span style="color:#5A6080">Complete the related step to see this.</span>'
+na = '<span style="color:#5B6478">Complete the related step to see this.</span>'
 hold = plan.get("holdings", [])
 secs = {}
 for hh in hold:

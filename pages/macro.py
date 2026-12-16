@@ -16,7 +16,8 @@ from ui.components import chip, footer, kpi, page_header
 from ui.theme import CYAN, INDIGO, MUTED, PINK
 
 page_header("Market & macro", "Is the environment supportive? The market's trend and volatility, the rupee, sector "
-            "momentum — and the official numbers you enter.", eyebrow="Plan · Stage 02")
+            "momentum, the RBI's rates and the official inflation and growth numbers — and how each of your "
+            "stocks reacts to them.", eyebrow="Plan · Stage 02")
 
 mc = load_yaml("macro")
 syms = ["^NSEI", mc["volatility_index"], *mc["sector_indices"]]
@@ -82,22 +83,52 @@ if len(tbl):
             st.caption(f"Your theme (**{th['label']}**) tracks {mc['sector_indices'][bench]}: 6-month "
                        f"{row['6 months'].iloc[0]:+.1%}, {row['Trend'].iloc[0]}.")
 
-st.markdown("### Rates, inflation and growth")
-off = mc["official"]
-rf = app_cfg()["risk_free"]["rate"]
-if any(off.get(k) is not None for k in ("repo_rate", "cpi_inflation", "gdp_growth", "gsec_10y")):
-    o = st.columns(4)
-    for col, (k_, lab) in zip(o, [("repo_rate", "RBI repo rate"), ("cpi_inflation", "CPI inflation"),
-                                   ("gdp_growth", "Real GDP growth"), ("gsec_10y", "10-year G-sec")]):
-        with col:
-            kpi(lab, f"{off[k_]:.2%}" if off.get(k_) is not None else "—", f"as of {off.get('as_of') or '?'}")
-    if off.get("repo_rate") is not None and off.get("cpi_inflation") is not None:
-        st.caption(f"Real policy rate ≈ {off['repo_rate'] - off['cpi_inflation']:+.2%} (repo minus inflation). "
-                   f"Source: {off.get('source') or 'not stated'}.")
+from ui import macro_ui as MU  # noqa: E402
+
+MU.official_section()
+
+# ── how macro factors affect each stock ──────────────────────────────────────
+st.markdown("### How macro factors affect your stocks")
+st.markdown('<div class="page-sub" style="margin:-.2rem 0 .8rem">The same rupee, oil or interest-rate move helps some '
+            'companies and hurts others. Below: what the numbers show (statistics) and why (business logic).</div>',
+            unsafe_allow_html=True)
+from core.universe import build_universe  # noqa: E402
+from ui import screening_ui as sui  # noqa: E402
+
+plan = state.get("portfolio_plan") or {}
+_res = sui.latest()
+if plan.get("weights"):
+    default_syms, src_label = list(plan["weights"]), "your portfolio"
+elif _res is not None and len(_res.shortlist):
+    default_syms, src_label = _res.shortlist["symbol"].head(20).tolist(), "your funnel shortlist"
 else:
-    st.info(f"Official figures (RBI repo rate, CPI inflation, GDP growth, 10-year yield) aren't in free price feeds. "
-            f"Enter the latest values in `config/macro.yaml` and they'll appear here. The risk-free rate used everywhere "
-            f"is the 91-day T-bill, set to {rf:.2%} in `config/app.yaml`.", icon="📝")
-st.caption("How this feeds the app: the stress tests apply rate, inflation, oil and recession shocks by sector; the "
+    default_syms = ["RELIANCE", "HDFCBANK", "TCS", "INFY", "ICICIBANK", "SUNPHARMA", "HINDUNILVR", "MARUTI",
+                    "LT", "TATASTEEL", "ONGC", "ASIANPAINT", "DLF", "BHARTIARTL", "NTPC"]
+    src_label = "a sample of large companies"
+
+
+@st.cache_data(ttl=6 * 3600, show_spinner=False)
+def _uni(demo: bool) -> pd.DataFrame:
+    return build_universe()
+
+
+_u = _uni(state.demo_mode())
+_opts = sorted(set(_u["symbol"]) | set(default_syms))
+picked = st.multiselect(f"Stocks to analyse (starting with {src_label})", _opts, default=default_syms[:30],
+                        max_selections=30)
+if picked:
+    with st.spinner("Estimating macro sensitivities…"):
+        res_ = MU.sensitivity(picked)
+    if res_ is None or res_[0].empty:
+        st.info("Not enough price history for these stocks and macro factors yet.")
+    else:
+        b_, t_, r2_ = res_
+        MU.heatmap(b_, t_, "Estimated move beyond the market for each macro shock")
+        w_ = pd.Series(plan["weights"], dtype=float) if plan.get("weights") else None
+        MU.what_if(b_, w_)
+    st.markdown("#### Business exposure by industry")
+    MU.exposure_table(picked, _u.set_index("symbol")["industry"])
+
+st.caption("How this feeds the app: the macro sensitivities above also appear on each Stock Scorecard; the stress tests apply rate, inflation, oil and recession shocks by sector; the "
            "monitoring engine flags market-regime changes; and the rupee trend drives the AED currency effect.")
 footer()

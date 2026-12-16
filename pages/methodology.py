@@ -49,6 +49,22 @@ with tab4:
 - **Returns:** simple daily returns; annualised ×252 (mean) and ×√252 (volatility); monthly returns for the median,
   consistency and capture ratios.
 - **Risk-free rate:** Indian 91-day T-bill, `config/app.yaml`.
+- **Fundamentals:** Screener.in company pages (consolidated where available; one page per stock, cached a day,
+  credited and linked), Yahoo Finance as backup. Statements shown in AED are converted at each period's own rate.
+- **Macro data:** RBI policy rates and reference rates (live, rbi.org.in); latest MoSPI/NSO CPI and GDP releases and the
+  10-year G-sec (`config/macro.yaml`); World Bank annual history.
+- **Macro sensitivity:** monthly multiple regression of each stock on the Nifty, USD/INR, Brent crude, the US 10-year
+  yield and gold (5 years); effects are net of the market, with t-statistics. Plus an industry exposure map for
+  domestic rates, inflation, oil, the rupee and growth.
+- **Technical charts:** adjusted OHLC bars (15-min to monthly); SMA/EMA, Bollinger (20, 2), RSI (14, Wilder),
+  MACD (12, 26, 9), Stochastic (14, 3), ATR (14), classic monthly pivots, Heikin-Ashi; a TradingView-style
+  Buy/Neutral/Sell vote. Educational only — not used to pick stocks.
+- **Strategy:** each risk profile maps to a frontier method and limits (`config/portfolio.yaml`); the investor can
+  switch style or tweak method, limits, return assumptions and rebalancing bands. Tweaks apply to Build,
+  Customise, Backtest and monitoring, and are saved with the plan.
+- **Reports (PDF):** fpdf2 + matplotlib; client, portfolio and research reports in the currency being viewed,
+  built from the same calculations as the pages (stress and backtest figures from their latest saved run).
+- **Backtest history:** daily prices from 2005 (today's Nifty 500), AED/INR from 2004; look-back 2–10 years.
 - **Covariance:** Ledoit–Wolf shrinkage. **Expected returns:** shrunk history blended with CAPM (never raw means).
 - **Currency:** all money in AED; FX = INR per AED (Yahoo AEDINR=X, or USDINR ÷ 3.6725). P&L split into
   price effect q·(P₁−P₀)/FX₀ and currency effect q·P₁·(1/FX₁ − 1/FX₀).

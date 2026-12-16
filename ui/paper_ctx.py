@@ -12,7 +12,8 @@ from core import optimise as O
 from core import rebalance as RB
 from core.config import app_cfg, load_yaml
 from core.portfolio_store import Store
-from core.profile import default_constraints
+from core import strategy as STR
+from core.profile import default_constraints  # noqa: F401
 from ui import live
 from ui.components import aed, chip
 
@@ -29,7 +30,7 @@ def settings(st_: Store) -> dict:
             "horizon": prof.get("horizon", "3-5"), "method": m.get("method") or O.recommended(risk),
             "bench": m.get("benchmark", "^NSEI"), "frequency": m.get("frequency") or prof.get("monitoring", "Weekly"),
             "approval": m.get("approval_mode") or prof.get("approval_mode", "propose"),
-            "cons": O.Constraints.from_dict(prof.get("constraints") or default_constraints(risk)),
+            "cons": O.Constraints.from_dict(STR.constraints(risk, prof.get("constraints"))),
             "locked": m.get("locked", []), "excluded": m.get("excluded", [])}
 
 
@@ -146,13 +147,13 @@ def render_report(rep: dict, title: str = "This week's report") -> None:
     chg_txt = "" if chg is None else (f' · {"▲" if chg >= 0 else "▼"} {aed(abs(chg), 0, fx=fx)} '
                                       f'({rep["change_pct"]:+.1%}) since the last check')
     al = "".join(f'<div style="margin:.25rem 0">{chip(d)} {html.escape(L(m))}</div>' for d, m in rep["alerts"]) \
-        or '<div style="color:#5A6080">No alerts — every holding still passes its checkpoints and sits inside its band.</div>'
+        or '<div style="color:#5B6478">No alerts — every holding still passes its checkpoints and sits inside its band.</div>'
     de = "".join(f'<div style="margin:.25rem 0">⏳ {html.escape(L(x))}</div>' for x in rep.get("deferred", []))
     st.markdown(
         f'<div class="card kpi" style="margin:.6rem 0"><div class="eyebrow">{title} · {rep["as_of"]}</div>'
         f'<div style="font-size:1.05rem;font-weight:700;margin:.2rem 0 .5rem">{chip(dec, "Trade proposed" if rep["trades"] else "No trade")} '
         f'{html.escape(L(rep["decision_text"]))}</div>'
-        f'<div style="color:#5A6080;font-size:.9rem">Portfolio value {aed(rep["value_aed"], 0, fx=fx)}{chg_txt}</div>'
+        f'<div style="color:#5B6478;font-size:.9rem">Portfolio value {aed(rep["value_aed"], 0, fx=fx)}{chg_txt}</div>'
         f'<div style="margin-top:.7rem"><b>What we found</b>{al}{de}</div></div>', unsafe_allow_html=True)
     if rep["trades"]:
         t = pd.DataFrame(rep["trades"])

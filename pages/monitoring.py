@@ -115,7 +115,7 @@ with tab_sim:
             hz = load_yaml("scenarios")["monte_carlo"]["horizon_years"].get(prof.get("horizon", "3-5"), 5)
             out = SIM.simulate(n, pd.Series(plan["weights"]), float(plan.get("amount_aed") or 100000), h.close, h.volume,
                                bench, fx, meta, risk, plan.get("theme", "all_market"), prof.get("horizon", "3-5"),
-                               O.Constraints.from_dict(prof.get("constraints") or default_constraints(risk)),
+                               O.Constraints.from_dict(__import__("core.strategy", fromlist=["x"]).constraints(risk, prof.get("constraints"))),
                                plan.get("method") or O.recommended(risk), plan.get("locked", []),
                                plan.get("excluded", []), app_cfg()["risk_free"]["rate"], hz, auto,
                                lambda f, m: bar.progress(f, text=m))

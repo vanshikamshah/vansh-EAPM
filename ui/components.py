@@ -46,8 +46,12 @@ def inr_view_note() -> None:
         st.caption("ℹ️ " + C.INR_NOTE)
 
 
-def tip(text: str) -> str:
-    return f'<span class="tip" title="{html.escape(text)}">i</span>'
+def tip(text: str, align: str = "") -> str:
+    """ⓘ icon whose explanation pops up instantly on hover (or tap on a phone). Pure CSS, no title delay."""
+    if not text:
+        return ""
+    return (f'<span class="tip {align}" tabindex="0" aria-label="{html.escape(text)}">i'
+            f'<span class="tip-box">{html.escape(text)}</span></span>')
 
 
 def badge_html() -> str:
@@ -84,6 +88,7 @@ def page_header(title: str, subtitle: str = "", eyebrow: str = "") -> None:
     """
     from core import currency as C
 
+    state.set("_ticker_slot", st.empty())          # filled last (footer) so the page never waits for it
     c1, c2 = st.columns([6, 1.15])
     with c1:
         slot = st.empty()
@@ -151,9 +156,9 @@ def metric_table(rows: list[tuple[str, object, str | None]]) -> None:
             f'<tr><td style="padding:.55rem .6rem;font-weight:500">{label(key)} {tip(explain(key))}</td>'
             f'<td style="padding:.55rem .6rem;text-align:right;font-weight:700;white-space:nowrap">'
             f'{fmt(key, val)}</td><td style="padding:.55rem .6rem">{c}</td>'
-            f'<td style="padding:.55rem .6rem;color:#5A6080;font-size:.84rem">{html.escape(explain(key))}</td></tr>')
-    st.markdown('<div class="card" style="padding:.3rem .4rem;overflow-x:auto"><table style="width:100%;'
-                'border-collapse:collapse">' + "".join(body).replace("<tr>", '<tr style="border-bottom:1px solid #EEF0FA">')
+            f'<td style="padding:.55rem .6rem;color:#5B6478;font-size:.84rem">{html.escape(explain(key))}</td></tr>')
+    st.markdown('<div class="card" style="padding:.3rem .4rem;overflow:visible"><table style="width:100%;'
+                'border-collapse:collapse">' + "".join(body).replace("<tr>", '<tr style="border-bottom:1px solid #F1EDE4">')
                 + "</table></div>", unsafe_allow_html=True)
 
 
@@ -161,7 +166,7 @@ def coming_soon(phase: int, what: str, bullets: list[str]) -> None:
     items = "".join(f"<li>{html.escape(b)}</li>" for b in bullets)
     st.markdown(f'<div class="soon"><div class="eyebrow">Arrives in Phase {phase}</div>'
                 f'<div class="step-t">{html.escape(what)}</div>'
-                f'<ul style="margin:.6rem 0 0; color:#5A6080; font-size:.92rem">{items}</ul></div>',
+                f'<ul style="margin:.6rem 0 0; color:#5B6478; font-size:.92rem">{items}</ul></div>',
                 unsafe_allow_html=True)
 
 
@@ -176,6 +181,16 @@ DISCLAIMER = (
 
 def footer() -> None:
     """Disclaimer footer; also refreshes the header badge with the final data source."""
+    slot = state.get("_ticker_slot")
+    if slot is not None:
+        from ui.ticker import ticker
+
+        try:
+            with slot.container():
+                ticker()
+        except Exception:
+            pass
+        state.set("_ticker_slot", None)
     hdr = state.get("_page_header")
     if hdr:
         try:

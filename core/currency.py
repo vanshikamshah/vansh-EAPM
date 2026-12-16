@@ -136,7 +136,7 @@ def big(inr: float, fx: float | None = None) -> str:
     if inr is None or inr != inr:
         return "—"
     if is_inr():
-        return f"₹{inr / 1e7:,.0f} cr"
+        return f"₹{_indian(inr / 1e7, 0)} cr"
     a = inr / (fx or live_fx())
     return f"AED {a / 1e9:,.1f}bn" if abs(a) >= 1e9 else f"AED {a / 1e6:,.1f}m"
 
@@ -145,8 +145,8 @@ def share_price(inr_price: float, fx: float | None = None) -> str:
     """Share price in the view currency with the OTHER currency as small grey text (the only place mixing is allowed)."""
     f = fx or live_fx()
     if is_inr():
-        return f'{fmt_inr(inr_price)} <span style="color:#8A90AD;font-size:.78em">· {fmt_aed(inr_price / f)}</span>'
-    return f'{fmt_aed(inr_price / f)} <span style="color:#8A90AD;font-size:.78em">· {fmt_inr(inr_price)}</span>'
+        return f'{fmt_inr(inr_price)} <span style="color:#8C93A6;font-size:.78em">· {fmt_aed(inr_price / f)}</span>'
+    return f'{fmt_aed(inr_price / f)} <span style="color:#8C93A6;font-size:.78em">· {fmt_inr(inr_price)}</span>'
 
 
 def share_price_plain(inr_price: float, fx: float | None = None) -> tuple[str, str]:

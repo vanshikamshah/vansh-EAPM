@@ -185,7 +185,7 @@ if ok:
     path = (r.path_inr if INR and getattr(r, "path_inr", None) is not None else r.path)
     fp = go.Figure()
     fp.add_scatter(x=path.index, y=path * base, name=f"Your portfolio ({cc})", line=dict(color=INDIGO, width=2.8),
-                   fill="tozeroy", fillcolor="rgba(79,70,229,0.08)")
+                   fill="tozeroy", fillcolor="rgba(20,48,107,0.08)")
     if len(r.bench_path) and not INR:
         fp.add_scatter(x=r.bench_path.index, y=r.bench_path * base, name=f"{bname} (AED)", line=dict(color=MUTED, width=1.8))
     fp.update_layout(height=340, title=dict(text=f"{V(base)} through the crisis"))
@@ -247,10 +247,10 @@ else:
 x = list(range(mcv.months + 1))
 fan = go.Figure()
 fan.add_scatter(x=x, y=mcv.bands["p95"], line=dict(width=0), showlegend=False, hoverinfo="skip")
-fan.add_scatter(x=x, y=mcv.bands["p5"], fill="tonexty", fillcolor="rgba(124,58,237,0.12)", line=dict(width=0),
+fan.add_scatter(x=x, y=mcv.bands["p5"], fill="tonexty", fillcolor="rgba(47,93,184,0.12)", line=dict(width=0),
                 name="5–95% of outcomes")
 fan.add_scatter(x=x, y=mcv.bands["p75"], line=dict(width=0), showlegend=False, hoverinfo="skip")
-fan.add_scatter(x=x, y=mcv.bands["p25"], fill="tonexty", fillcolor="rgba(79,70,229,0.25)", line=dict(width=0),
+fan.add_scatter(x=x, y=mcv.bands["p25"], fill="tonexty", fillcolor="rgba(20,48,107,0.25)", line=dict(width=0),
                 name="25–75%")
 fan.add_scatter(x=x, y=mcv.bands["p50"], line=dict(color=INDIGO, width=3), name="Median")
 fan.add_scatter(x=x, y=[base + topup_v * i for i in x], line=dict(color=MUTED, dash="dot"), name="Money put in")

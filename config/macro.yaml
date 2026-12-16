@@ -1,17 +1,81 @@
 # ─────────────────────────────────────────────────────────────
 # MACRO INPUTS (Stage 02 / Phase A "Economic environment").
 # Market signals (trend, volatility, sectors, rupee) are computed live from prices.
-# The official figures below are NOT available from free price feeds — enter the latest
-# values yourself and note the date and source. Leave as null to hide them.
+# RBI policy rates are fetched live from rbi.org.in; long history from the World Bank API.
+# The latest monthly/quarterly releases below come from MoSPI/NSO press notes — update after each.
 # ─────────────────────────────────────────────────────────────
 
 official:
-  as_of: null                 # e.g. "2026-12-05"
-  source: null                # e.g. "RBI MPC statement; MoSPI CPI release"
-  repo_rate: null             # RBI policy repo rate, decimal (e.g. 0.055)
-  cpi_inflation: null         # latest CPI inflation y/y, decimal
-  gdp_growth: null            # latest real GDP growth y/y, decimal
-  gsec_10y: null              # 10-year government bond yield, decimal
+  # Latest official releases (update after each release; policy rates are fetched live from rbi.org.in).
+  cpi_inflation:
+    value: 0.0617             # all-India CPI combined, y/y, provisional
+    previous: 0.0609          # previous month
+    period: "November 2026"
+    released: "2026-12-14"
+    source: "MoSPI / NSO CPI press release"
+    url: "https://www.mospi.gov.in/"
+  gdp_growth:
+    value: 0.079              # real GDP y/y
+    previous: 0.078           # previous quarter
+    period: "Q2 FY2026-27 (Jul–Sep 2026)"
+    released: "2026-11-30"
+    source: "MoSPI / NSO quarterly GDP estimates (PIB)"
+    url: "https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2343758"
+  gsec_10y:
+    value: 0.0719             # benchmark 10-year G-sec yield (market)
+    previous: 0.0738          # after the 4 Dec RBI policy
+    period: "15 December 2026 close"
+    released: "2026-12-15"
+    source: "Market close (CCIL / FBIL benchmark)"
+    url: "https://www.fbil.org.in/"
+  repo_rate_fallback: 0.06    # used only if rbi.org.in can't be reached and no copy is saved
+  rbi_target: 0.04            # flexible inflation-targeting mandate: 4% ± 2%
+  rbi_band: [0.02, 0.06]
+
+# How macro factors typically flow through to profits, by NSE industry (business logic, not statistics).
+# Scores: +2 strong benefit … −2 strong hurt, when the factor RISES (rates up, inflation up, crude up,
+# rupee WEAKER, GDP growth faster).
+exposure:
+  "Financial Services": {rates: -1, inflation: -1, oil: 0, rupee: 0, growth: 2,
+    why: "Loan growth tracks GDP; higher rates raise funding costs and bad-loan risk; bond portfolios lose value when yields rise."}
+  "Realty": {rates: -2, inflation: -1, oil: 0, rupee: 0, growth: 2,
+    why: "Home-loan EMIs and developer funding costs move with rates; demand is highly cyclical."}
+  "Automobile": {rates: -1, inflation: -1, oil: -1, rupee: 0, growth: 2,
+    why: "Vehicle loans get dearer with rates; fuel prices dampen demand; steel and commodity costs squeeze margins."}
+  "Information Technology": {rates: 0, inflation: 0, oil: 0, rupee: 2, growth: 0,
+    why: "Exporters earn in dollars: a weaker rupee lifts rupee revenue and margins; demand depends on US/EU spending."}
+  "Healthcare": {rates: 0, inflation: 0, oil: -1, rupee: 1, growth: 0,
+    why: "Pharma exports gain from a weaker rupee; crude-linked solvents and imported inputs raise costs; defensive demand."}
+  "Fast Moving Consumer Goods": {rates: 0, inflation: -1, oil: -1, rupee: -1, growth: 1,
+    why: "Defensive demand, but inflation squeezes rural spending and input costs (palm oil, packaging, crude derivatives)."}
+  "Oil Gas & Consumable Fuels": {rates: 0, inflation: 1, oil: 1, rupee: 0, growth: 1,
+    why: "Upstream producers gain from higher crude; refiners and marketers can be hurt if retail prices are capped."}
+  "Chemicals": {rates: 0, inflation: 0, oil: -1, rupee: 1, growth: 1,
+    why: "Crude is a key feedstock; many specialty chemical firms export and gain from a weaker rupee."}
+  "Capital Goods": {rates: -1, inflation: -1, oil: 0, rupee: 0, growth: 2,
+    why: "Order books follow government and private capex, which slows when borrowing costs rise."}
+  "Construction": {rates: -1, inflation: -1, oil: -1, rupee: 0, growth: 2,
+    why: "Working-capital heavy and debt-funded; bitumen, diesel and steel costs follow crude and commodity prices."}
+  "Construction Materials": {rates: -1, inflation: -1, oil: -1, rupee: 0, growth: 2,
+    why: "Cement demand follows housing and infrastructure; power and freight (crude-linked) are big costs."}
+  "Metals & Mining": {rates: -1, inflation: 1, oil: 0, rupee: 1, growth: 1,
+    why: "Prices follow global commodity cycles; a weaker rupee raises rupee realisations; inflation often coincides with high metal prices."}
+  "Power": {rates: -1, inflation: 0, oil: 0, rupee: 0, growth: 1,
+    why: "Regulated returns and heavy debt: higher rates raise costs; demand grows with the economy."}
+  "Utilities": {rates: -1, inflation: 0, oil: 0, rupee: 0, growth: 1,
+    why: "Debt-funded, bond-like cash flows that lose appeal when yields rise."}
+  "Consumer Durables": {rates: -1, inflation: -1, oil: -1, rupee: -1, growth: 2,
+    why: "Discretionary and often bought on credit; imported components cost more when the rupee weakens."}
+  "Consumer Services": {rates: -1, inflation: -1, oil: -1, rupee: 0, growth: 2,
+    why: "Discretionary spending (travel, retail, food) is sensitive to inflation, fuel costs and the economy."}
+  "Telecommunication": {rates: -1, inflation: 0, oil: 0, rupee: -1, growth: 1,
+    why: "Heavily indebted and import network equipment; subscriber growth is steady."}
+  "Textiles": {rates: 0, inflation: -1, oil: -1, rupee: 1, growth: 1,
+    why: "Exporters gain from a weaker rupee; cotton and synthetic (crude-based) fibre costs matter."}
+  "Media": {rates: 0, inflation: -1, oil: 0, rupee: 0, growth: 1,
+    why: "Advertising budgets follow the economic cycle."}
+  "Services": {rates: 0, inflation: 0, oil: -1, rupee: 0, growth: 1,
+    why: "Logistics and transport costs follow fuel prices; volumes follow trade and the economy."}
 
 # Market-signal tickers (Yahoo)
 volatility_index: "^INDIAVIX"
@@ -25,3 +89,6 @@ sector_indices:
   "^CNXENERGY": "Energy"
   "^CNXREALTY": "Realty"
   "^CNXMETAL": "Metals"
+
+# Macro factors for the per-stock sensitivity regression (Yahoo tickers)
+factor_tickers: ["INR=X", "BZ=F", "^TNX", "GC=F"]

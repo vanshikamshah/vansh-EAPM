@@ -38,7 +38,9 @@ from core.themes import business_check, themes
 
 
 def mcfg() -> dict:
-    return load_yaml("portfolio")["monitoring"]
+    from core.strategy import portfolio_cfg
+
+    return portfolio_cfg()["monitoring"]
 
 
 @dataclass

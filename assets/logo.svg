@@ -1,15 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="250" height="44" viewBox="0 0 250 44">
   <defs>
     <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#4F46E5"/><stop offset="0.55" stop-color="#7C3AED"/><stop offset="1" stop-color="#EC4899"/>
+      <stop offset="0" stop-color="#0B1C44"/><stop offset="0.6" stop-color="#14306B"/><stop offset="1" stop-color="#2F5DB8"/>
     </linearGradient>
-    <linearGradient id="t" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#4F46E5"/><stop offset="1" stop-color="#7C3AED"/>
+    <linearGradient id="au" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#A8782C"/><stop offset="0.5" stop-color="#E8C989"/><stop offset="1" stop-color="#C2913E"/>
     </linearGradient>
   </defs>
-  <rect x="0" y="4" width="36" height="36" rx="11" fill="url(#g)"/>
-  <circle cx="29" cy="11" r="4" fill="#06B6D4"/>
-  <text x="17" y="29.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="19" fill="#FFFFFF">N</text>
-  <text x="46" y="22" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="16" fill="url(#t)">NRI Portfolio Studio</text>
-  <text x="46" y="37" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="9" letter-spacing="1.4" fill="#EC4899">GULF NRI PILOT · AED</text>
+  <rect x="0.75" y="4.75" width="34.5" height="34.5" rx="10" fill="url(#g)" stroke="url(#au)" stroke-width="1.5"/>
+  <text x="18" y="29" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="700" font-size="20" fill="url(#au)">N</text>
+  <text x="46" y="22" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="17" fill="#0B1630">NRI Portfolio Studio</text>
+  <text x="46" y="37" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="8.5" letter-spacing="1.6" fill="#C2913E">GULF NRI · INDIA EQUITIES</text>
 </svg>

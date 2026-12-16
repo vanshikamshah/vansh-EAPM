@@ -15,10 +15,16 @@ page_header("", eyebrow="Welcome")
 st.markdown("""
 <div class="hero">
   <div class="eyebrow">For NRIs in the UAE &amp; GCC · PIS route · NRE / NRO</div>
-  <h1>Invest in India's growth,<br>measured in dirhams.</h1>
-  <p>The best return for <em>your</em> level of risk. We scan every stock on the NSE, keep only what
-  fits your theme and passes 100+ checkpoints, then build a portfolio in whole shares from your AED
-  budget — and we only suggest a trade when it's worth more than it costs, NRI tax included.</p>
+  <h1>Earned in the Gulf.<br>Compounding in <i>India.</i></h1>
+  <p>Turn your Gulf income into a disciplined portfolio of Indian shares, built around <em>your</em> goal and
+  <em>your</em> comfort with risk. Every stock is screened, every rupee of tax and cost is counted, and you see
+  the result live in dirhams or rupees, whichever you think in.</p>
+  <div class="hero-stats">
+    <div><b>~2,600</b><span>NSE STOCKS SCANNED</span></div>
+    <div><b>106</b><span>CHECKPOINTS PER STOCK &amp; PORTFOLIO</span></div>
+    <div><b>10</b><span>PORTFOLIO STRATEGIES</span></div>
+    <div><b>AED ⇄ ₹</b><span>LIVE, WITH THE CURRENCY EFFECT SPLIT OUT</span></div>
+  </div>
 </div>""", unsafe_allow_html=True)
 
 c1, c2 = st.columns([1, 3])
@@ -49,7 +55,7 @@ try:
                     help_text="India's 50 largest companies — the default benchmark.")
             else:
                 p1, p2 = C.share_price_plain(qq.ltp, fxr.inr_per_aed)
-                kpi(name, p1, f'<span style="color:#8A90AD">{p2}</span> · {qq.as_of:%d %b %H:%M}',
+                kpi(name, p1, f'<span style="color:#8C93A6">{p2}</span> · {qq.as_of:%d %b %H:%M}',
                     delta=qq.change_pct, help_text="Last traded price, in your display currency at today's rate.")
 except Exception as e:  # never crash on data problems
     st.info(f"Market data is temporarily unavailable ({e}). Switch on *Demo data* in the sidebar.")
@@ -64,7 +70,7 @@ try:
     fig = go.Figure()
     fig.add_scatter(x=df.index, y=df["inr"], name="Nifty 50 in ₹", line=dict(color=MUTED, width=1.6))
     fig.add_scatter(x=df.index, y=df["aed"], name="Nifty 50 in AED (what you actually earn)",
-                    line=dict(color=INDIGO, width=2.6), fill="tonexty", fillcolor="rgba(236,72,153,0.10)")
+                    line=dict(color=INDIGO, width=2.6), fill="tonexty", fillcolor="rgba(176,54,94,0.10)")
     gap = df["aed"].iloc[-1] - df["inr"].iloc[-1]
     fig.update_layout(height=340, title=dict(text="3 years of Nifty 50 · growth of 100", font=dict(size=15)),
                       yaxis_title=None)
@@ -75,20 +81,10 @@ try:
 except Exception as e:
     st.caption(f"Chart unavailable: {e}")
 
-# ── journey ──────────────────────────────────────────────────────────────────
-st.markdown("### How it works")
-steps = [
-    ("Tell us about you", "Goal, horizon, risk appetite, AED amount and theme → your Investment Policy Statement."),
-    ("We scan the whole NSE", "~2,600 NSE stocks pass through a 10-stage funnel of the course checkpoints."),
-    ("Build & tailor", "An optimised portfolio for your risk profile. Swap, lock or exclude any stock."),
-    ("Stress-test it", "2008, COVID, rupee falls, Monte Carlo — see the worst case in AED."),
-    ("Own & monitor", "Live P&L in AED, split into price and currency. Trades only when worth the cost."),
-]
-cols = st.columns(len(steps))
-for i, (col, (t, d)) in enumerate(zip(cols, steps), 1):
-    col.markdown(f'<div class="card"><div class="step"><div class="step-n">{i}</div><div>'
-                 f'<div class="step-t">{t}</div><div class="step-d">{d}</div></div></div></div>',
-                 unsafe_allow_html=True)
+# ── how it works: process flow chart ─────────────────────────────────────────
+from ui.flow import how_it_works  # noqa: E402
+
+how_it_works()
 
 st.markdown("### Your portfolio")
 from core import paper  # noqa: E402

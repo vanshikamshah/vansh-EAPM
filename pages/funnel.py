@@ -80,7 +80,7 @@ colors = ramp(n)
 fig = go.Figure(go.Funnel(
     y=[f"{r.stage} · {r.name}" for r in stg.itertuples()], x=stg["passed"],
     textinfo="value", textfont=dict(size=13, color="#FFFFFF", family="Plus Jakarta Sans, Inter"),
-    marker=dict(color=colors, line=dict(width=0)), connector=dict(fillcolor="#ECEBFF"),
+    marker=dict(color=colors, line=dict(width=0)), connector=dict(fillcolor="#F1EDE4"),
     hovertemplate="%{y}<br>%{x:,} stocks remain<extra></extra>"))
 fig.update_layout(height=470, margin=dict(l=10, r=10, t=10, b=10), hovermode="closest")
 fig.update_yaxes(tickfont=dict(size=13))

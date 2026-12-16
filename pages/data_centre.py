@@ -24,8 +24,11 @@ with c1:
             "2. **Yahoo Finance — Delayed.** Used automatically if the broker isn't connected or fails.\n"
             "3. **Demo snapshot — Offline.** Used if both are down, or when *Demo data* is on.\n\n"
             "Return and risk analytics always use dividend- and split-adjusted (total-return) prices "
-            "from Yahoo, because broker candles aren't adjusted. Fundamentals come from Yahoo and are "
-            "cached daily.")
+            "from Yahoo, because broker candles aren't adjusted.\n\n"
+            "**Company fundamentals:** Screener.in company pages (12 years of statements, quarterly results, "
+            "shareholding), Yahoo Finance as backup, cached daily. **Macro:** RBI policy rates live from rbi.org.in, "
+            "MoSPI/NSO CPI and GDP releases (config/macro.yaml), World Bank history, and Yahoo for USD/INR, Brent "
+            "crude, the US 10-year yield and gold.")
         st.caption("Read-only: this app has no order functions. Trading is simulated (paper portfolio).")
 
 with c2:

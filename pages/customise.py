@@ -283,7 +283,7 @@ for label, key, kind, good in rows:
     arrow = "—" if tiny else ("▲" if d > 0 else "▼")
     dtxt = "" if tiny else (f"{d:+.2%}" if kind == "pct" else ("+" if d > 0 else "") + C.money(d * amt, 0)
                             if kind == "aed" else f"{d:+.2f}")
-    body += (f'<tr style="border-bottom:1px solid #EEF0FA"><td style="padding:.5rem .6rem;font-weight:600">{label}</td>'
+    body += (f'<tr style="border-bottom:1px solid #F1EDE4"><td style="padding:.5rem .6rem;font-weight:600">{label}</td>'
              f'<td style="padding:.5rem .6rem;text-align:right;color:{INK_SOFT}">{fmt(b, kind)}</td>'
              f'<td style="padding:.5rem .6rem;text-align:right;font-weight:800">{fmt(a, kind)}</td>'
              f'<td style="padding:.5rem .6rem;text-align:right;color:{col};font-weight:700">{arrow} {dtxt}</td></tr>')
@@ -298,7 +298,7 @@ if last and last["symbol"] in rc.index:
 comp_now = compliance(W)
 theme_ok = not any(d == "reject" for d, _ in comp_now)
 st.markdown('<div class="card" style="padding:.4rem .6rem"><table style="width:100%;border-collapse:collapse">'
-            '<tr style="color:#5A6080;font-size:.8rem;text-align:right"><th style="text-align:left;padding:.4rem .6rem">'
+            '<tr style="color:#5B6478;font-size:.8rem;text-align:right"><th style="text-align:left;padding:.4rem .6rem">'
             'Metric</th><th>Before</th><th>Now</th><th>Change</th></tr>' + body +
             f'<tr><td style="padding:.5rem .6rem;font-weight:600">Theme compliance</td><td></td>'
             f'<td style="padding:.5rem .6rem;text-align:right;font-weight:800">'

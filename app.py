@@ -20,6 +20,7 @@ pages = {
         st.Page(P + "macro.py", title="Market & Macro", icon=":material/public:"),
         st.Page(P + "funnel.py", title="Universe Funnel", icon=":material/filter_alt:"),
         st.Page(P + "scorecards.py", title="Stock Scorecards", icon=":material/fact_check:"),
+        st.Page(P + "charts.py", title="Technical Charts", icon=":material/candlestick_chart:"),
     ],
     "Build": [
         st.Page(P + "build.py", title="Build Portfolio", icon=":material/construction:"),
@@ -36,6 +37,7 @@ pages = {
     ],
     "Decide": [
         st.Page(P + "decision.py", title="Decision & Checklist", icon=":material/gavel:"),
+        st.Page(P + "reports.py", title="Reports (PDF)", icon=":material/picture_as_pdf:"),
         st.Page(P + "methodology.py", title="Methodology", icon=":material/menu_book:"),
     ],
     "Settings": [
@@ -52,6 +54,8 @@ if "portfolio_plan" not in st.session_state:        # restore the saved plan too
     from core.plan_store import load_plan as _load_plan
 
     st.session_state.portfolio_plan = _load_plan()
+    if "strategy_overrides" not in st.session_state:   # the saved plan's strategy tweaks come back with it
+        st.session_state.strategy_overrides = dict((st.session_state.portfolio_plan or {}).get("strategy") or {})
 
 nav = st.navigation(pages)
 sidebar.render()

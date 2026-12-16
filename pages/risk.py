@@ -13,7 +13,7 @@ from core.screening import SEVERITY
 from ui import portfolio_ctx as pc
 from core import currency as C
 from ui.components import aed, chip, footer, inr_view_note, kpi, page_header
-from ui.theme import AMBER, CYAN, INDIGO, PINK, RED, VIOLET
+from ui.theme import AMBER, CORR_RANGE, CORR_SCALE, CYAN, HEAT_SCALE, INDIGO, PINK, RED, VIOLET
 
 page_header("Risk & validation", "Before you commit: how much could you lose, where the risk really comes from, "
             "and whether your holdings truly diversify.", eyebrow="Test · Phases E & H")
@@ -154,12 +154,32 @@ else:
     m, title = R.tail_dependence(rets, 0.05), "Tail co-occurrence: P(row's worst-5% day is also column's)"
 order = w.sort_values(ascending=False).index
 m = m.loc[order, order]
-hm = go.Figure(go.Heatmap(z=m.values, x=list(order), y=list(order), zmin=-0.2 if view != "Worst-5% days together" else 0,
-                          zmax=1, colorscale=[[0, "#E0F7FA"], [0.35, "#C7D2FE"], [0.7, VIOLET], [1, PINK]],
-                          hovertemplate="%{y} × %{x}: %{z:.2f}<extra></extra>", colorbar=dict(thickness=10)))
-hm.update_layout(height=max(420, 22 * len(order)), title=dict(text=title), hovermode="closest",
-                 yaxis=dict(autorange="reversed"))
+tail_view = view == "Worst-5% days together"
+z = m.values.astype(float).copy()
+np.fill_diagonal(z, np.nan)                       # a stock vs itself is always 1 — hide it so patterns stand out
+show_vals = len(order) <= 30
+hm = go.Figure(go.Heatmap(z=z, x=list(order), y=list(order), zmin=0 if tail_view else CORR_RANGE[0], zmax=1,
+                          colorscale=HEAT_SCALE if tail_view else CORR_SCALE, xgap=2, ygap=2,
+                          text=[["" if np.isnan(v) else f"{v:.2f}" for v in row_] for row_ in z],
+                          texttemplate="%{text}" if show_vals else None,
+                          textfont=dict(size=9 if len(order) > 20 else 11), hoverongaps=False,
+                          hovertemplate="%{y} × %{x}: %{z:.2f}<extra></extra>",
+                          colorbar=dict(thickness=12, tickvals=[0, .25, .5, .75, 1] if tail_view else [-.5, 0, .2, .4, .6, 1],
+                                        ticktext=None if tail_view else ["≤ −0.5 opposite", "0 unrelated", "0.2", "0.4",
+                                                                         "0.6", "+1 lock-step"])))
+hm.update_layout(height=max(440, 26 * len(order)), title=dict(text=title), hovermode="closest",
+                 yaxis=dict(autorange="reversed"), plot_bgcolor="#FFFFFF")
 st.plotly_chart(hm, width="stretch", config={"displayModeBar": False})
+st.markdown(
+    '<div style="display:flex;gap:1.2rem;flex-wrap:wrap;font-size:.82rem;color:#5B6478;margin:-.4rem 0 .8rem">'
+    '<span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#14306B;vertical-align:-1px"></span>'
+    ' <b>Blue</b> — move in opposite directions (best for diversifying)</span>'
+    '<span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#FAF7EF;border:1px solid #ECE6DA;vertical-align:-1px"></span>'
+    ' <b>Cream</b> — little relationship (good)</span>'
+    '<span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#EBB45A;vertical-align:-1px"></span>'
+    ' <b>Gold → orange</b> — tend to move together</span>'
+    '<span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#B8283F;vertical-align:-1px"></span>'
+    ' <b>Red → wine</b> — move almost in lock-step (little diversification)</span></div>', unsafe_allow_html=True)
 c1, c2, c3 = st.columns(3)
 with c1:
     kpi("Average correlation", f"{R.avg_pairwise(corr):.2f}", "all days")
@@ -174,7 +194,7 @@ with c3:
 roll = R.rolling_avg_correlation(rets, 126, 5)
 fr = go.Figure()
 fr.add_scatter(x=roll.index, y=roll.values, name="Average pairwise correlation (6-month window)",
-               line=dict(color=VIOLET, width=2.4), fill="tozeroy", fillcolor="rgba(124,58,237,0.10)")
+               line=dict(color=VIOLET, width=2.4), fill="tozeroy", fillcolor="rgba(47,93,184,0.10)")
 pairs = [(a, b) for i, a in enumerate(order) for b in order[i + 1:]]
 pick = st.selectbox("Add a pair's rolling correlation", ["—"] + [f"{a} × {b}" for a, b in pairs[:300]])
 if pick != "—":
@@ -204,7 +224,7 @@ if fac_cols:
     ff = go.Figure(go.Bar(x=tilt.values - 50, y=tilt.index, orientation="h", base=50,
                           marker_color=[PINK if v > 50 else CYAN for v in tilt.values],
                           text=[f"{v:.0f}" for v in tilt.values], textposition="outside"))
-    ff.add_vline(x=50, line_color="#A3A9C9")
+    ff.add_vline(x=50, line_color="#A8AFC0")
     ff.update_layout(height=280, title=dict(text="Factor overlap (50 = average stock)"), hovermode="y")
     ff.update_xaxes(range=[0, 100])
     e2.plotly_chart(ff, width="stretch", config={"displayModeBar": False})

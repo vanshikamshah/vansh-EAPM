@@ -17,16 +17,19 @@ Flowchart**: all 17 stages and all checkpoints 1–106 are mapped on the in-app 
 |---|---|---|
 | 01 | **Investor Profile & IPS** | 6-step onboarding → risk profile → downloadable Investment Policy Statement (PDF) |
 | 02 | **Market & Macro** | Market regime, India VIX, rupee trend, sector momentum → "is the environment supportive?" |
-| 03–10 | **Universe Funnel** · **Stock Scorecards** | Scans the entire NSE (~2,600 stocks) through 10 stages of checkpoints → shortlist of ~40 |
-| 11–12 | **Build Portfolio** · **Customise** | 10 construction methods, efficient frontier, AED → whole shares; swap / lock / exclude / re-weight |
+| 03–10 | **Universe Funnel** · **Stock Scorecards** · **Technical Charts** | Scans the entire NSE (~2,600 stocks) through 10 stages of checkpoints → shortlist of ~40; Screener fundamentals, macro sensitivity, TradingView-style charts |
+| 11–12 | **Build Portfolio** · **Customise** | 10 construction methods, efficient frontier, AED → whole shares; your strategy (profile default, styles, tweakable limits and assumptions); swap / lock / exclude / re-weight |
 | 13 | **Risk & Validation** | VaR/ES in AED, money vs risk, correlations, liquidity, validation gate |
 | 14 | **Stress Tests** | 2008/2013/2016/2020/2022 replays in AED, 13 shocks incl. rupee −20%, Monte Carlo |
-| 15 | **Backtest** | Walk-forward since 2015, no look-ahead, costs + NRI tax, sensitivity analysis |
+| 15 | **Backtest** | Walk-forward on prices since 2005 (look-back 2–10 years), no look-ahead, costs + NRI tax, sensitivity analysis |
 | 16 | **Decision & Checklist** | All gates → Approve / Reconstruct / Reject; the brief's 20-item checklist; seven questions |
+| — | **Reports (PDF)** | Client report, portfolio report and per-stock equity research reports, in AED or INR |
 | 17 | **My Portfolio** · **Monitoring & Rebalancing** | Paper portfolio, live M2M in AED (price vs FX), checks that trade only when worth it |
 
 Data: live quotes from **Angel One SmartAPI** (read-only, optional) → **Yahoo Finance** (delayed) → **offline demo
-snapshot**. A badge on every page shows which one is in use.
+snapshot**. A badge on every page shows which one is in use. Company fundamentals: **Screener.in** (one page per
+stock, cached daily, credited) with Yahoo as backup. Macro: **RBI** policy rates (live, rbi.org.in), **MoSPI/NSO**
+CPI and GDP releases, **World Bank** history.
 
 ---
 
@@ -85,7 +88,7 @@ ANGEL_TOTP_SECRET=
 (Run scripts with the app's Python: `& "$env:USERPROFILE\venvs\nriapp\Scripts\python.exe" scripts\...`.)
 
 Hand-maintained files: `data/nri_restricted.csv` (RBI caution/ban list — instructions inside),
-`data/nse_holidays.csv` (add each year's festival holidays), `config/macro.yaml` (latest repo rate, CPI, GDP, 10-year yield).
+`data/nse_holidays.csv` (add each year's festival holidays), `config/macro.yaml` (latest CPI, GDP and 10-year yield releases; the repo rate is fetched live from the RBI).
 
 ## 5. Tests
 
@@ -107,7 +110,7 @@ backtest, the cost-benefit rule, and that all 106 checkpoints are mapped.
 | `config/tax_and_costs.yaml` | NRI TDS rates, brokerage, STT, stamp, GST, PIS, slippage, FX spread — **verify before use** |
 | `config/portfolio.yaml` | Recommended method per profile, volatility caps, default limits, expected-return model, monitoring rules |
 | `config/scenarios.yaml` | Stress scenarios and Monte Carlo settings |
-| `config/macro.yaml` | Official macro figures you enter |
+| `config/macro.yaml` | Latest official CPI / GDP / G-sec releases, and how each industry is exposed to macro factors |
 
 ## 7. Deploy to Streamlit Community Cloud (live link for the professor)
 

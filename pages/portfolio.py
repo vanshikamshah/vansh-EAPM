@@ -181,7 +181,7 @@ try:
         bv = bp / bp.iloc[0] * put_in
         f2 = go.Figure()
         f2.add_scatter(x=vh.index, y=vh, name="Your portfolio", line=dict(color=INDIGO, width=2.8), fill="tozeroy",
-                       fillcolor="rgba(79,70,229,0.07)")
+                       fillcolor="rgba(20,48,107,0.07)")
         f2.add_scatter(x=bv.index, y=bv, name=f"{bname} ({C.code()})", line=dict(color=MUTED, width=1.6))
         f2.add_hline(y=put_in, line_dash="dot", line_color=CYAN, annotation_text="money put in")
         f2.update_layout(height=320)
