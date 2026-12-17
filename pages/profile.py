@@ -49,6 +49,25 @@ def go(n: int) -> None:
     st.rerun()
 
 
+def start_draft(profile: P.InvestorProfile, at_step: int, new: bool) -> None:
+    """Load a profile into the wizard. Risk answers are cleared so the radios follow the new draft."""
+    for k in [k for k in st.session_state if str(k).startswith("q_")]:
+        del st.session_state[k]
+    st.session_state.ob_draft = profile
+    st.session_state.ob_new = new
+    go(at_step)
+
+
+# A blank profile in progress: the saved one stays in force until "Save my profile" is clicked.
+if st.session_state.get("ob_new") and P.load() is not None:
+    note, back_btn = st.columns([3.4, 1.6])
+    note.info("You're filling in a **new profile**. Your saved profile is still in use until you click "
+              "**Save my profile** on the last step.")
+    if back_btn.button("↩ Keep saved profile", width="stretch",
+                       help="Throw away this blank form and go back to your saved profile."):
+        start_draft(P.load(), 5, new=False)
+
+
 # ── 1. About you ─────────────────────────────────────────────────────────────
 if step == 0:
     st.markdown("### About you")
@@ -253,11 +272,16 @@ else:
     for i, nm in enumerate(STEPS[:-1]):
         if edit[i].button(f"✎ {nm}", key=f"edit{i}", width="stretch"):
             go(i)
+    n1, _ = st.columns([1.6, 3])
+    if n1.button("＋ New profile", width="stretch",
+                 help="Opens a blank form at step 1. Your saved profile is kept until you save the new one."):
+        start_draft(P.InvestorProfile(), 0, new=True)
 
     st.markdown("")
     a, b, c = st.columns([1.3, 1.3, 2])
     if a.button("Save my profile", type="primary"):
         P.save(d)
+        st.session_state.ob_new = False
         from core import journey
 
         journey.record("profile", {"risk_profile": d.risk_profile, "score": d.risk_score, "theme": d.theme,
@@ -272,6 +296,7 @@ else:
                       mime="application/pdf")
     if c.button("Build my portfolio →"):
         P.save(d)
+        st.session_state.ob_new = False
         state.set("investor_profile", d.to_state())
         state.set("screen_settings", None)
         state.set("funnel_result", None)
